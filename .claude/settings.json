@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/claude-code-settings.json",
+  "enabledMcpjsonServers": ["codegraph"],
+  "permissions": {
+    "allow": [
+      "Bash(go vet:*)",
+      "Bash(go test:*)",
+      "Bash(go build:*)",
+      "Bash(go mod tidy)",
+      "Bash(templ generate:*)",
+      "Bash(bun run build:*)",
+      "Bash(mise run check:*)",
+      "Bash(openspec:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)",
+      "Bash(git checkout -- :*)",
+      "Bash(git restore --source:*)"
+    ],
+    "deny": [
+      "Edit(**/*_templ.go)",
+      "Edit(internal/assets/public/**)"
+    ]
+  }
+}
