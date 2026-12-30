@@ -450,7 +450,6 @@ func TestSitemapRoutesServeCanonicalFilesAndDiscovery(t *testing.T) {
 			"Disallow: /*?",
 			"Sitemap: https://gallery.example/sitemap.xml",
 		}},
-		{path: "/sitemap.xsl", contains: []string{`href="https://gallery.example/assets/css/style.css"`}},
 	}
 
 	for _, tc := range cases {
@@ -906,6 +905,7 @@ func TestFullAppRoutingPreservesHomeAndKnownRoutes(t *testing.T) {
 			{name: "unknown public GET", method: http.MethodGet, path: "/no-such-public-page", status: http.StatusNotFound, contains: "This record is not in the collection.", contentType: "text/html"},
 			{name: "unknown public HEAD", method: http.MethodHead, path: "/no-such-public-page", status: http.StatusNotFound, notContains: "This record is not in the collection.", contentType: "application/json"},
 			{name: "unknown API GET", method: http.MethodGet, path: "/api/no-such", status: http.StatusNotFound, contains: `"status":404`, notContains: "This record is not in the collection.", contentType: "application/json"},
+			{name: "removed sitemap stylesheet", method: http.MethodGet, path: "/sitemap.xsl", status: http.StatusNotFound, contains: "This record is not in the collection.", contentType: "text/html"},
 			{name: "missing asset", method: http.MethodGet, path: "/assets/no-such.css", status: http.StatusNotFound, contains: "File not found", notContains: "This record is not in the collection.", contentType: "application/json"},
 			{name: "POST unknown", method: http.MethodPost, path: "/no-such-public-page", status: http.StatusNotFound, contains: `"status":404`, notContains: "This record is not in the collection.", contentType: "application/json"},
 		}
