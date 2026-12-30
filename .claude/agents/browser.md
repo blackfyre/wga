@@ -15,7 +15,15 @@ Observe one WGA page or flow in a real browser. Report behaviour, not opinion. D
 **Method**
 
 1. Read the page's `.templ` source and handler, and a neighbouring spec in `playwright-tests/` for selectors and fixture IDs.
-2. Write one probe, `playwright-tests/tmp-browser-check.spec.ts`, limited to the flow you were asked about. Log what you observe; assert only the expected behaviour.
+2. Write one probe, `playwright-tests/tmp-browser-check.spec.ts`, limited to the flow you were asked about. Log what you observe; assert only the expected behaviour. Start each test with this line, because pages load third-party scripts such as analytics:
+
+   ```ts
+   await page.route(
+     (url) => url.hostname !== "localhost",
+     (route) => route.abort(),
+   );
+   ```
+
 3. Run it with this command, with your port in `P`. It builds the current source, serves it on loopback with a temporary database, and stops its own server. Do not use `mise run test:playwright` for the probe: `mise run` reloads `.env` over your settings, so error reports or storage could reach real services.
 
    ```sh
