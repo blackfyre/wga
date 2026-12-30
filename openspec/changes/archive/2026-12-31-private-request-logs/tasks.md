@@ -15,4 +15,4 @@
 ## 3. Documentation and verification
 
 - [x] 3.1 Document the record content in `docs/development-guide.md` and `docs/observability-runbook.md`.
-- [ ] 3.2 Run `go vet ./...`, `go test ./... -cover`, `golangci-lint run`, and the Playwright suite, and obtain an independent review.
+- [x] 3.2 Run `go vet ./...`, `go test ./... -cover`, `golangci-lint run`, and the Playwright suite, and obtain an independent review.
