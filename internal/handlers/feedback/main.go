@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/blackfyre/wga/internal/assets/templ/components"
@@ -95,6 +96,9 @@ func processFeedbackForm(c *core.RequestEvent, app *pocketbase.PocketBase, envir
 		utils.SendToastMessage("Failed to parse form", "error", true, c, "")
 		return utils.ServerFaultError(c, utils.ServerFailure{Category: "server_fault", Cause: err})
 	}
+
+	// The form can set the source page too, so reduce it after binding.
+	postData.ReferTo = feedbackSourcePage(postData.ReferTo)
 
 	if err := validateFeedbackForm(postData); err != nil {
 		app.Logger().Error("Failed to validate form data", "error", err.Error())
@@ -207,4 +211,26 @@ func feedbackContext(referer string) string {
 	}
 
 	return "Home"
+}
+
+// publicPageGroups are the route groups whose paths identify public pages.
+var publicPageGroups = map[string]bool{"artists": true, "artworks": true, "pages": true, "tours": true}
+
+// feedbackSourcePage reduces a page address to what a report may store. Query
+// strings and fragments are dropped, and paths outside the public page groups
+// keep only their first segment, because later segments can be private link
+// tokens. A value that is not an absolute web address is dropped.
+func feedbackSourcePage(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+		return ""
+	}
+
+	path := parsed.EscapedPath()
+	group, _, nested := strings.Cut(strings.TrimPrefix(path, "/"), "/")
+	if nested && !publicPageGroups[group] {
+		path = "/" + group
+	}
+
+	return parsed.Scheme + "://" + parsed.Host + path
 }
