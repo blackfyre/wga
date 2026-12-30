@@ -44,7 +44,7 @@ func Classify(method string, path string) Profile {
 		return ProfileSearch
 	case pathSegmentsEqual(segments, "dual-mode"), pathSegmentsEqual(segments, "dual-mode", "lookup"), pathSegmentsEqual(segments, "itineraries", "session"):
 		return ProfileFragment
-	case pathSegmentsEqual(segments, "health"), pathSegmentsEqual(segments, "robots.txt"), pathSegmentsEqual(segments, "sitemap.xml"), pathSegmentsEqual(segments, "sitemap.xsl"):
+	case pathSegmentsEqual(segments, "health"), pathSegmentsEqual(segments, "robots.txt"), pathSegmentsEqual(segments, "sitemap.xml"):
 		return ProfileExempt
 	}
 

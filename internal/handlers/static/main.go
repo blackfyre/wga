@@ -185,9 +185,6 @@ func RegisterHandlers(app core.App) {
 		se.Router.GET("/sitemap/{path...}", func(c *core.RequestEvent) error {
 			return serveSitemap(app, c, c.Request.PathValue("path"))
 		})
-		se.Router.GET("/sitemap.xsl", func(c *core.RequestEvent) error {
-			return c.Blob(http.StatusOK, "text/xsl; charset=utf-8", []byte(sitemapStylesheet(tmplUtils.AssetUrl("/assets/css/style.css"))))
-		})
 		se.Router.GET("/robots.txt", func(c *core.RequestEvent) error {
 			return c.String(http.StatusOK, robotsText(tmplUtils.AssetUrl("/sitemap.xml")))
 		})
@@ -232,18 +229,6 @@ func robotsText(sitemapURL string) string {
 		"Disallow: /artworks/results\n" +
 		"Disallow: /*?\n" +
 		"Sitemap: " + sitemapURL + "\n"
-}
-
-func sitemapStylesheet(cssURL string) string {
-	return fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
-<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
-  <xsl:output method="html" encoding="UTF-8"/>
-  <xsl:template match="/">
-    <html><head><meta charset="utf-8"/><title>Web Gallery of Art sitemap</title><link rel="stylesheet" href="%s"/></head>
-    <body class="bg-wga-bg text-wga-ink"><main class="mx-auto max-w-5xl px-6 py-12"><p class="text-sm tracking-widest">WEB GALLERY OF ART</p><h1 class="mt-4 text-4xl font-semibold">Sitemap</h1><ol class="mt-8 space-y-3"><xsl:for-each select="//*[local-name()='sitemap'] | //*[local-name()='url']"><li><a class="wga-link" href="{*[local-name()='loc']}"><xsl:value-of select="*[local-name()='loc']"/></a></li></xsl:for-each></ol></main></body>
-    </html>
-  </xsl:template>
-</xsl:stylesheet>`, cssURL)
 }
 
 func staticPageHandler(app core.App, c *core.RequestEvent) error {

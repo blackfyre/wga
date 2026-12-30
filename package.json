@@ -24,7 +24,7 @@
   "homepage": "https://github.com/blackfyre/wga#readme",
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.66.1",
     "@sentry/cli": "3.7.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",

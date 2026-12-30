@@ -25,7 +25,7 @@
 
 ## Environment and development
 
-- Use Go 1.27.1 (`go.mod`/`mise.toml`), Bun, and Templ. `devenv shell` is the documented development environment; `mise` pins the same toolchain and exposes equivalent tasks as `mise run <task>`.
+- Use Go 1.27.5 (`go.mod`/`mise.toml`), Bun, and Templ. `devenv shell` is the documented development environment; `mise` pins the same toolchain and exposes equivalent tasks as `mise run <task>`.
 - In a fresh checkout or worktree, run `mise run worktree:setup` once (safe to re-run): it creates a missing `.env`, installs locked Bun dependencies, builds assets, and runs `templ generate`, without which `go vet` cannot embed `internal/assets/public`. Claude Code copies the main checkout's `.env` into its worktrees through `.worktreeinclude`. Concurrent worktrees share the Mailpit and Garage services but need distinct `--port` values for `code:run` and `test:playwright`.
 - `mise run app:init-env` creates `.env` from `.env.example` with a fresh development postcard token key, and never overwrites an existing `.env`. `godotenv.Load()` reads the default `.env` from the process working directory: `code:run` uses the repository root, while `app:run` changes into `dist/`.
 - `wga_data` is likewise relative to the process working directory. `app:run` uses `dist/wga_data`; clear the data directory used by the launcher rather than assuming root `wga_data` is the active one.
@@ -81,9 +81,11 @@
 Classify the current task internally before implementation. Do not produce a ceremony-filled classification report.
 
 - Tier 0: trivial/local/mechanical. No subagent.
-- Tier 1: normal implementation. Implement directly; use `explore` only if repository reconnaissance would materially reduce uncertainty; run deterministic checks; use `review` after checks pass.
-- Tier 2: ambiguous, cross-cutting, difficult debugging, or significant architectural tradeoff. Use `architect` once before implementation; then implement, verify, and use `review`.
-- Tier 3: authentication, authorization, payments, secrets, destructive migration, data-loss risk, or another critical boundary. Use either `architect` or `security` before implementation, whichever addresses the dominant risk; then implement, verify, and use `review`.
+- Tier 1: normal implementation. Implement directly; use `recon` only if repository reconnaissance would materially reduce uncertainty; run deterministic checks; use `reviewer` after checks pass.
+- Tier 2: ambiguous, cross-cutting, difficult debugging, or significant architectural tradeoff. Use `architect` once before implementation; then implement, verify, and use `reviewer`.
+- Tier 3: authentication, authorization, payments, secrets, destructive migration, data-loss risk, or another critical boundary. Use either `architect` or `security` before implementation, whichever addresses the dominant risk; then implement, verify, and use `reviewer`.
+
+The project agents in `.claude/agents/` are `recon`, `architect`, `security`, `reviewer` and `browser`; each file states when to use it and when not. When a change alters browser behaviour that the Playwright specs do not cover, `browser` may take one of the two calls below. A `security` review of a finished diff replaces `reviewer`; it is not an extra call. Agent findings are advice and never count as an approval.
 
 Hard budget: at most two subagent calls for one task, including the final review. Never call a specialist merely because its name matches a file type or technology.
 
@@ -93,7 +95,7 @@ Hard budget: at most two subagent calls for one task, including the final review
 - Subagents must never delegate further.
 - Do not ask multiple agents the same question to manufacture consensus.
 - Do not hand a subagent a transcript or broad project dump. Provide only the task/question, relevant spec requirement, relevant paths, and the minimal diff/evidence it needs.
-- Prefer `explore` for locating facts. Prefer direct repository tools when the answer is already obvious from known paths.
+- Prefer `recon` for locating facts. Prefer direct repository tools when the answer is already obvious from known paths.
 
 ### Server-rendered frontend boundary
 
@@ -114,7 +116,7 @@ Hard budget: at most two subagent calls for one task, including the final review
 4. Implement the task end-to-end in the primary session.
 5. Run the project's deterministic verification in the cheapest useful order: formatter -> compile/typecheck -> focused tests -> broader tests -> lint/static analysis, adjusted to the repository's actual tooling.
 6. Correct deterministic failures in the primary session.
-7. After deterministic checks pass, request one independent `review` when the tier requires it.
+7. After deterministic checks pass, request one independent `reviewer` consultation when the tier requires it.
 8. Apply valid review findings and rerun the affected deterministic checks.
 9. Stop after two remediation cycles. Record the unresolved failure and evidence instead of starting an agent recursion.
 10. Mark an OpenSpec task complete only after its acceptance criteria and required verification are satisfied.

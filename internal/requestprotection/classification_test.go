@@ -29,7 +29,6 @@ func TestClassify(t *testing.T) {
 		{name: "health", method: http.MethodGet, path: "/health", want: ProfileExempt},
 		{name: "static asset", method: http.MethodHead, path: "/assets/css/style.css", want: ProfileExempt},
 		{name: "sitemap index", method: http.MethodGet, path: "/sitemap.xml", want: ProfileExempt},
-		{name: "sitemap stylesheet", method: http.MethodGet, path: "/sitemap.xsl", want: ProfileExempt},
 		{name: "sitemap shard", method: http.MethodGet, path: "/sitemap/artists-1.xml", want: ProfileExempt},
 		{name: "robots", method: http.MethodGet, path: "/robots.txt", want: ProfileExempt},
 		{name: "admin root", method: http.MethodGet, path: "/_/", want: ProfileExempt},
