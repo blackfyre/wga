@@ -1311,10 +1311,10 @@
     {
       "ecosystem": "npm",
       "name": "@sentry/browser-utils",
-      "version": "10.74.0",
-      "source_url": "https://www.npmjs.com/package/@sentry/browser-utils/v/10.74.0",
-      "purl": "pkg:npm/%40sentry/browser-utils@10.74.0",
-      "integrity": "sha512-/Rh3WH4i2nStdOqHpaWocbpSMFPjKhlxKQgp9vkJBSolqjJzXlIpLYXOrldZHHZLG1iDoX3PFBQkNDYcPXCg0A==",
+      "version": "11.29.0",
+      "source_url": "https://www.npmjs.com/package/@sentry/browser-utils/v/11.29.0",
+      "purl": "pkg:npm/%40sentry/browser-utils@11.29.0",
+      "integrity": "sha512-EigaV7AOq6ES7A6Q5gwFzMqE8gRcNO+8JzKoSNf5tGzzB7O7p/jzkrwHyoDLci/82K1cQsQRfL+Z0DLN81Trzw==",
       "targets": [
         "browser"
       ],
@@ -1327,15 +1327,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://www.npmjs.com/package/@sentry/browser-utils/v/10.74.0"
+      "source_evidence": "https://www.npmjs.com/package/@sentry/browser-utils/v/11.29.0"
     },
     {
       "ecosystem": "npm",
       "name": "@sentry/browser",
-      "version": "10.74.0",
-      "source_url": "https://www.npmjs.com/package/@sentry/browser/v/10.74.0",
-      "purl": "pkg:npm/%40sentry/browser@10.74.0",
-      "integrity": "sha512-U6Zn+YcAgnR7bXZmpjMxivptPSsOeDKV+SlSqbJZqViOaCcZSG/vJiQr50UrdTccCwiU1LnwuOOoclJOvW+cLQ==",
+      "version": "11.29.0",
+      "source_url": "https://www.npmjs.com/package/@sentry/browser/v/11.29.0",
+      "purl": "pkg:npm/%40sentry/browser@11.29.0",
+      "integrity": "sha512-W6oBsnp7gYkGpkhoAGsneu09JW9MzSiR6mmF69YX2+6IKaexTvQOARGYfjaSc9VydnfEizPDmXXZN02Fezm6cw==",
       "targets": [
         "browser"
       ],
@@ -1350,15 +1350,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://www.npmjs.com/package/@sentry/browser/v/10.74.0"
+      "source_evidence": "https://www.npmjs.com/package/@sentry/browser/v/11.29.0"
     },
     {
       "ecosystem": "npm",
       "name": "@sentry/conventions",
-      "version": "0.16.0",
-      "source_url": "https://www.npmjs.com/package/@sentry/conventions/v/0.16.0",
-      "purl": "pkg:npm/%40sentry/conventions@0.16.0",
-      "integrity": "sha512-fO9PLmHdVURcSPUpWCItWAtgKiMwGdJHbovoSEyLplX5sxs2ugvI4CBPTrkkgqhObnZOD0CnWBKDzSVQYBKEyQ==",
+      "version": "0.38.0",
+      "source_url": "https://www.npmjs.com/package/@sentry/conventions/v/0.38.0",
+      "purl": "pkg:npm/%40sentry/conventions@0.38.0",
+      "integrity": "sha512-JMjECG8vRRZUffebxoqx9BVorVd0J0u4t9xJGY3E2VAGce47v/C6JutV+5muoEXHgDrx68OnMFaQA8qNeD/0tw==",
       "targets": [
         "browser"
       ],
@@ -1369,15 +1369,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://www.npmjs.com/package/@sentry/conventions/v/0.16.0"
+      "source_evidence": "https://www.npmjs.com/package/@sentry/conventions/v/0.38.0"
     },
     {
       "ecosystem": "npm",
       "name": "@sentry/core",
-      "version": "10.74.0",
-      "source_url": "https://www.npmjs.com/package/@sentry/core/v/10.74.0",
-      "purl": "pkg:npm/%40sentry/core@10.74.0",
-      "integrity": "sha512-u9rY8vcZfktccwm6LznfCZlqP5C9A+p76r4/pFS1grqpuTO0m21Cl8rosnlESrDGP/Xd9tfr91rWYk0jPH8jeQ==",
+      "version": "11.29.0",
+      "source_url": "https://www.npmjs.com/package/@sentry/core/v/11.29.0",
+      "purl": "pkg:npm/%40sentry/core@11.29.0",
+      "integrity": "sha512-+jenCtqbdbBlX8Zhb9TF4ysq3nfUoSj8+afgK3SNqkUY5rlrQcPAHFYlwNCy6+mrheIIlbwMgDa0G3zoQ7xAhQ==",
       "targets": [
         "browser"
       ],
@@ -1390,7 +1390,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://www.npmjs.com/package/@sentry/core/v/10.74.0"
+      "source_evidence": "https://www.npmjs.com/package/@sentry/core/v/11.29.0"
     },
     {
       "ecosystem": "npm",
