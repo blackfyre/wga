@@ -62,11 +62,11 @@
     },
     {
       "ecosystem": "golang",
-      "name": "github.com/cenkalti/backoff/v5",
-      "version": "v5.0.3",
-      "source_url": "https://pkg.go.dev/github.com/cenkalti/backoff/v5@v5.0.3",
-      "purl": "pkg:golang/github.com/cenkalti/backoff/v5@v5.0.3",
-      "integrity": "h1:ZN+IMa753KfX5hd8vVaMixjnqRZ3y8CuJKRKj1xcsSM=",
+      "name": "github.com/cenkalti/backoff/v7",
+      "version": "v7.0.3",
+      "source_url": "https://pkg.go.dev/github.com/cenkalti/backoff/v7@v7.0.3",
+      "purl": "pkg:golang/github.com/cenkalti/backoff/v7@v7.0.3",
+      "integrity": "h1:oJlXCmDgfNcGYViwioz1cZ1kHebejP4OLfJ/gqMQVWA=",
       "targets": [
         "binary"
       ],
@@ -77,7 +77,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/github.com/cenkalti/backoff/v5@v5.0.3"
+      "source_evidence": "https://pkg.go.dev/github.com/cenkalti/backoff/v7@v7.0.3"
     },
     {
       "ecosystem": "golang",
@@ -379,10 +379,10 @@
     {
       "ecosystem": "golang",
       "name": "github.com/grpc-ecosystem/grpc-gateway/v2",
-      "version": "v2.31.0",
-      "source_url": "https://pkg.go.dev/github.com/grpc-ecosystem/grpc-gateway/v2@v2.31.0",
-      "purl": "pkg:golang/github.com/grpc-ecosystem/grpc-gateway/v2@v2.31.0",
-      "integrity": "h1:Bd7KaOxzULLxtZ/K5s1aLbWhR0+5RToO65TXHsf3bqQ=",
+      "version": "v2.34.0",
+      "source_url": "https://pkg.go.dev/github.com/grpc-ecosystem/grpc-gateway/v2@v2.34.0",
+      "purl": "pkg:golang/github.com/grpc-ecosystem/grpc-gateway/v2@v2.34.0",
+      "integrity": "h1:vzlTzzi4tHLa/JQdIE5LeXw6SEX5EVVhq/VPqKHnKOk=",
       "targets": [
         "binary"
       ],
@@ -397,7 +397,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/github.com/grpc-ecosystem/grpc-gateway/v2@v2.31.0"
+      "source_evidence": "https://pkg.go.dev/github.com/grpc-ecosystem/grpc-gateway/v2@v2.34.0"
     },
     {
       "ecosystem": "golang",
@@ -421,10 +421,10 @@
     {
       "ecosystem": "golang",
       "name": "github.com/klauspost/compress",
-      "version": "v1.20.1",
-      "source_url": "https://pkg.go.dev/github.com/klauspost/compress@v1.20.1",
-      "purl": "pkg:golang/github.com/klauspost/compress@v1.20.1",
-      "integrity": "h1:T7kKElXUMXrUJ2E9QhQhxFtcK5rPyLdsGZvdbLMPdiQ=",
+      "version": "v1.20.2",
+      "source_url": "https://pkg.go.dev/github.com/klauspost/compress@v1.20.2",
+      "purl": "pkg:golang/github.com/klauspost/compress@v1.20.2",
+      "integrity": "h1:v5tiZvm1KGLyg5d5oXdXe3lsSPrbEUiKoXGia//I7Qo=",
       "targets": [
         "binary"
       ],
@@ -435,15 +435,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/github.com/klauspost/compress@v1.20.1"
+      "source_evidence": "https://pkg.go.dev/github.com/klauspost/compress@v1.20.2"
     },
     {
       "ecosystem": "golang",
       "name": "github.com/labstack/echo/v5",
-      "version": "v5.4.0",
-      "source_url": "https://pkg.go.dev/github.com/labstack/echo/v5@v5.4.0",
-      "purl": "pkg:golang/github.com/labstack/echo/v5@v5.4.0",
-      "integrity": "h1:iY674460IvSmUcj7MziL3YrgyTClghz5BpdZoKiGxR4=",
+      "version": "v5.4.7",
+      "source_url": "https://pkg.go.dev/github.com/labstack/echo/v5@v5.4.7",
+      "purl": "pkg:golang/github.com/labstack/echo/v5@v5.4.7",
+      "integrity": "h1:u9lyNe8jeR2foESc3l+Pct6kN68WzU9LWCc6bCA96oo=",
       "targets": [
         "binary"
       ],
@@ -454,7 +454,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/github.com/labstack/echo/v5@v5.4.0"
+      "source_evidence": "https://pkg.go.dev/github.com/labstack/echo/v5@v5.4.7"
     },
     {
       "ecosystem": "golang",
@@ -716,10 +716,10 @@
     {
       "ecosystem": "golang",
       "name": "go.opentelemetry.io/auto/sdk",
-      "version": "v1.2.1",
-      "source_url": "https://pkg.go.dev/go.opentelemetry.io/auto/sdk@v1.2.1",
-      "purl": "pkg:golang/go.opentelemetry.io/auto/sdk@v1.2.1",
-      "integrity": "h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=",
+      "version": "v1.2.2",
+      "source_url": "https://pkg.go.dev/go.opentelemetry.io/auto/sdk@v1.2.2",
+      "purl": "pkg:golang/go.opentelemetry.io/auto/sdk@v1.2.2",
+      "integrity": "h1:ErNn7NW2t1F9CFBLb9iyPMyLRbcEd07l5m/StCe9AEE=",
       "targets": [
         "binary"
       ],
@@ -733,20 +733,20 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/auto/sdk@v1.2.1"
+      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/auto/sdk@v1.2.2"
     },
     {
       "ecosystem": "golang",
       "name": "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc",
-      "version": "v1.47.0",
-      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.47.0",
-      "purl": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.47.0",
-      "integrity": "h1:LaLVGJtIzHcvHjVs2OftmKcc+M9mdOqS8vZ1fBD1Yes=",
+      "version": "v1.48.0",
+      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.48.0",
+      "purl": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.48.0",
+      "integrity": "h1:CKd9RVqqmcLGld85lD3Din44N924BVhSqfChCRhT0N0=",
       "targets": [
         "binary"
       ],
       "dependencies": [
-        "github.com/cenkalti/backoff/v5",
+        "github.com/cenkalti/backoff/v7",
         "go.opentelemetry.io/otel",
         "go.opentelemetry.io/otel/metric",
         "go.opentelemetry.io/otel/sdk",
@@ -762,20 +762,20 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.47.0"
+      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.48.0"
     },
     {
       "ecosystem": "golang",
       "name": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc",
-      "version": "v1.47.0",
-      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.47.0",
-      "purl": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.47.0",
-      "integrity": "h1:UFpxOpYPmMNUtOWhdb+nC1WELIgVf8z9higURrbzYU4=",
+      "version": "v1.48.0",
+      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.48.0",
+      "purl": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.48.0",
+      "integrity": "h1:/OfvskqWS/gpFk8Uoj9uY1eUS3Ib39LR7CXOxp1RS5E=",
       "targets": [
         "binary"
       ],
       "dependencies": [
-        "github.com/cenkalti/backoff/v5",
+        "github.com/cenkalti/backoff/v7",
         "go.opentelemetry.io/otel",
         "go.opentelemetry.io/otel/exporters/otlp/otlptrace",
         "go.opentelemetry.io/otel/metric",
@@ -790,15 +790,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.47.0"
+      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.48.0"
     },
     {
       "ecosystem": "golang",
       "name": "go.opentelemetry.io/otel/exporters/otlp/otlptrace",
-      "version": "v1.47.0",
-      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.47.0",
-      "purl": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.47.0",
-      "integrity": "h1:julhjPeUH/q/7hinbSdDdqt5h7Zw9YWmRlWRhI0jd54=",
+      "version": "v1.48.0",
+      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.48.0",
+      "purl": "pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.48.0",
+      "integrity": "h1:CuXLX0J8TrokZ6C1XmBYlJgQzVl2GTtMcY5jE23t/hg=",
       "targets": [
         "binary"
       ],
@@ -814,15 +814,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.47.0"
+      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.48.0"
     },
     {
       "ecosystem": "golang",
       "name": "go.opentelemetry.io/otel/log",
-      "version": "v1.47.0",
-      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/log@v1.47.0",
-      "purl": "pkg:golang/go.opentelemetry.io/otel/log@v1.47.0",
-      "integrity": "h1:cOTS1CcLbSQeZKanGJ+0JpF/+t4PELi3O3bbl2lqCcI=",
+      "version": "v1.48.0",
+      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/log@v1.48.0",
+      "purl": "pkg:golang/go.opentelemetry.io/otel/log@v1.48.0",
+      "integrity": "h1:End7kfHjTOT7m2aQxasIeXyk03VkGja8OLy/z11DzOw=",
       "targets": [
         "binary"
       ],
@@ -835,15 +835,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/log@v1.47.0"
+      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/log@v1.48.0"
     },
     {
       "ecosystem": "golang",
       "name": "go.opentelemetry.io/otel/metric",
-      "version": "v1.47.0",
-      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/metric@v1.47.0",
-      "purl": "pkg:golang/go.opentelemetry.io/otel/metric@v1.47.0",
-      "integrity": "h1:4PptaldXx3Eat1XjMZ68pPJEs5wrhlemctZE9a3UdWY=",
+      "version": "v1.48.0",
+      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/metric@v1.48.0",
+      "purl": "pkg:golang/go.opentelemetry.io/otel/metric@v1.48.0",
+      "integrity": "h1:cnE2xH39/AzZLwuCs5Z8f0y92kdskuAz25cSU+tCXiA=",
       "targets": [
         "binary"
       ],
@@ -856,15 +856,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/metric@v1.47.0"
+      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/metric@v1.48.0"
     },
     {
       "ecosystem": "golang",
       "name": "go.opentelemetry.io/otel/sdk/metric",
-      "version": "v1.47.0",
-      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/sdk/metric@v1.47.0",
-      "purl": "pkg:golang/go.opentelemetry.io/otel/sdk/metric@v1.47.0",
-      "integrity": "h1:lfISg2j93VT6yqdk9OfUaZmw/GfcZqCCV3jdXtsPnKw=",
+      "version": "v1.48.0",
+      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/sdk/metric@v1.48.0",
+      "purl": "pkg:golang/go.opentelemetry.io/otel/sdk/metric@v1.48.0",
+      "integrity": "h1:zu7cDV8E+M/ZMSHuG4xXp+mJerzJZ9Gvd9PVqzPPa4s=",
       "targets": [
         "binary"
       ],
@@ -880,15 +880,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/sdk/metric@v1.47.0"
+      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/sdk/metric@v1.48.0"
     },
     {
       "ecosystem": "golang",
       "name": "go.opentelemetry.io/otel/sdk",
-      "version": "v1.47.0",
-      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/sdk@v1.47.0",
-      "purl": "pkg:golang/go.opentelemetry.io/otel/sdk@v1.47.0",
-      "integrity": "h1:zWXEr4j2lFefG87TU6Yg8a7ngfohIKFZHKp0Hf5hC6I=",
+      "version": "v1.48.0",
+      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/sdk@v1.48.0",
+      "purl": "pkg:golang/go.opentelemetry.io/otel/sdk@v1.48.0",
+      "integrity": "h1:qlsDCB0xHG2Fp0MRlPAIoK/I7aMKKJJJCbLfY7U7uQI=",
       "targets": [
         "binary"
       ],
@@ -905,15 +905,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/sdk@v1.47.0"
+      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/sdk@v1.48.0"
     },
     {
       "ecosystem": "golang",
       "name": "go.opentelemetry.io/otel/trace",
-      "version": "v1.47.0",
-      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.47.0",
-      "purl": "pkg:golang/go.opentelemetry.io/otel/trace@v1.47.0",
-      "integrity": "h1:JOjX/Oci8K94QHddo+bbfya/Ai/nf6/dt9ZfrFNWSrM=",
+      "version": "v1.48.0",
+      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.48.0",
+      "purl": "pkg:golang/go.opentelemetry.io/otel/trace@v1.48.0",
+      "integrity": "h1:iHfNaHEbGEuR+KbEI9A53POz65oqZN4Et+QcRma2iGk=",
       "targets": [
         "binary"
       ],
@@ -926,15 +926,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.47.0"
+      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.48.0"
     },
     {
       "ecosystem": "golang",
       "name": "go.opentelemetry.io/otel",
-      "version": "v1.47.0",
-      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel@v1.47.0",
-      "purl": "pkg:golang/go.opentelemetry.io/otel@v1.47.0",
-      "integrity": "h1:j7ALJ/zgkS7Z6aeJW09p8VC9804bC+PpeTfCD4XPnOM=",
+      "version": "v1.48.0",
+      "source_url": "https://pkg.go.dev/go.opentelemetry.io/otel@v1.48.0",
+      "purl": "pkg:golang/go.opentelemetry.io/otel@v1.48.0",
+      "integrity": "h1:+B+p9J2Mt8jNFzbQddQzBt5dcwIzjYZVeRE1pPaTI6Y=",
       "targets": [
         "binary"
       ],
@@ -953,7 +953,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel@v1.47.0"
+      "source_evidence": "https://pkg.go.dev/go.opentelemetry.io/otel@v1.48.0"
     },
     {
       "ecosystem": "golang",
@@ -981,10 +981,10 @@
     {
       "ecosystem": "golang",
       "name": "golang.org/x/crypto",
-      "version": "v0.57.0",
-      "source_url": "https://pkg.go.dev/golang.org/x/crypto@v0.57.0",
-      "purl": "pkg:golang/golang.org/x/crypto@v0.57.0",
-      "integrity": "h1:3ZVCjf8Ggz7zneR/EHRVx68Ctf+2pmIMP2UFhh9cC6M=",
+      "version": "v0.59.0",
+      "source_url": "https://pkg.go.dev/golang.org/x/crypto@v0.59.0",
+      "purl": "pkg:golang/golang.org/x/crypto@v0.59.0",
+      "integrity": "h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=",
       "targets": [
         "binary"
       ],
@@ -997,7 +997,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/golang.org/x/crypto@v0.57.0"
+      "source_evidence": "https://pkg.go.dev/golang.org/x/crypto@v0.59.0"
     },
     {
       "ecosystem": "golang",
@@ -1021,10 +1021,10 @@
     {
       "ecosystem": "golang",
       "name": "golang.org/x/net",
-      "version": "v0.59.0",
-      "source_url": "https://pkg.go.dev/golang.org/x/net@v0.59.0",
-      "purl": "pkg:golang/golang.org/x/net@v0.59.0",
-      "integrity": "h1:5zfYln+w5XCxwrnMMJPufRgNoXEaGxl0wo5GqPXyues=",
+      "version": "v0.63.0",
+      "source_url": "https://pkg.go.dev/golang.org/x/net@v0.63.0",
+      "purl": "pkg:golang/golang.org/x/net@v0.63.0",
+      "integrity": "h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=",
       "targets": [
         "binary"
       ],
@@ -1037,7 +1037,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/golang.org/x/net@v0.59.0"
+      "source_evidence": "https://pkg.go.dev/golang.org/x/net@v0.63.0"
     },
     {
       "ecosystem": "golang",
@@ -1061,10 +1061,10 @@
     {
       "ecosystem": "golang",
       "name": "golang.org/x/sync",
-      "version": "v0.23.0",
-      "source_url": "https://pkg.go.dev/golang.org/x/sync@v0.23.0",
-      "purl": "pkg:golang/golang.org/x/sync@v0.23.0",
-      "integrity": "h1:KameEIfc1IkluZyXWLn39Wd4tURc6GbCiISGiZm2bQk=",
+      "version": "v0.25.0",
+      "source_url": "https://pkg.go.dev/golang.org/x/sync@v0.25.0",
+      "purl": "pkg:golang/golang.org/x/sync@v0.25.0",
+      "integrity": "h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=",
       "targets": [
         "binary"
       ],
@@ -1075,15 +1075,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/golang.org/x/sync@v0.23.0"
+      "source_evidence": "https://pkg.go.dev/golang.org/x/sync@v0.25.0"
     },
     {
       "ecosystem": "golang",
       "name": "golang.org/x/sys",
-      "version": "v0.48.0",
-      "source_url": "https://pkg.go.dev/golang.org/x/sys@v0.48.0",
-      "purl": "pkg:golang/golang.org/x/sys@v0.48.0",
-      "integrity": "h1:bbX/i/6MgT9BVLM9RT1thmxL04yeTAhbEz4SyadbXoo=",
+      "version": "v0.50.0",
+      "source_url": "https://pkg.go.dev/golang.org/x/sys@v0.50.0",
+      "purl": "pkg:golang/golang.org/x/sys@v0.50.0",
+      "integrity": "h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=",
       "targets": [
         "binary"
       ],
@@ -1094,15 +1094,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/golang.org/x/sys@v0.48.0"
+      "source_evidence": "https://pkg.go.dev/golang.org/x/sys@v0.50.0"
     },
     {
       "ecosystem": "golang",
       "name": "golang.org/x/text",
-      "version": "v0.42.0",
-      "source_url": "https://pkg.go.dev/golang.org/x/text@v0.42.0",
-      "purl": "pkg:golang/golang.org/x/text@v0.42.0",
-      "integrity": "h1:JbOZXgfeCPU9gacVtYliJqOhD+zhrEqK4LfdpmlUZqI=",
+      "version": "v0.44.0",
+      "source_url": "https://pkg.go.dev/golang.org/x/text@v0.44.0",
+      "purl": "pkg:golang/golang.org/x/text@v0.44.0",
+      "integrity": "h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=",
       "targets": [
         "binary"
       ],
@@ -1113,15 +1113,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/golang.org/x/text@v0.42.0"
+      "source_evidence": "https://pkg.go.dev/golang.org/x/text@v0.44.0"
     },
     {
       "ecosystem": "golang",
       "name": "google.golang.org/genproto/googleapis/api",
-      "version": "v0.0.0-20260928230214-8a89bd6388cc",
-      "source_url": "https://pkg.go.dev/google.golang.org/genproto/googleapis/api@v0.0.0-20260928230214-8a89bd6388cc",
-      "purl": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20260928230214-8a89bd6388cc",
-      "integrity": "h1:rZHRz0ogq4Pid1IKtA/ivHi8XONVF5tqUQXA2TtgpkE=",
+      "version": "v0.0.0-20261202194610-22e8acf14972",
+      "source_url": "https://pkg.go.dev/google.golang.org/genproto/googleapis/api@v0.0.0-20261202194610-22e8acf14972",
+      "purl": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20261202194610-22e8acf14972",
+      "integrity": "h1:gCcQH4NWwNzKNSZECKA7HFLmPqPzLjpi1wdn/9jHybE=",
       "targets": [
         "binary"
       ],
@@ -1134,15 +1134,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/google.golang.org/genproto/googleapis/api@v0.0.0-20260928230214-8a89bd6388cc"
+      "source_evidence": "https://pkg.go.dev/google.golang.org/genproto/googleapis/api@v0.0.0-20261202194610-22e8acf14972"
     },
     {
       "ecosystem": "golang",
       "name": "google.golang.org/genproto/googleapis/rpc",
-      "version": "v0.0.0-20260928230214-8a89bd6388cc",
-      "source_url": "https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260928230214-8a89bd6388cc",
-      "purl": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260928230214-8a89bd6388cc",
-      "integrity": "h1:4bNTbnb44EqGVy9HaQxSY2jnafSUdgV3qHtedvNpDKg=",
+      "version": "v0.0.0-20261202194610-22e8acf14972",
+      "source_url": "https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261202194610-22e8acf14972",
+      "purl": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261202194610-22e8acf14972",
+      "integrity": "h1:+HvG6t+1Owr+0YLuHo6vnpgP1MvAqlpovMQ2QIMKNsg=",
       "targets": [
         "binary"
       ],
@@ -1155,15 +1155,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260928230214-8a89bd6388cc"
+      "source_evidence": "https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261202194610-22e8acf14972"
     },
     {
       "ecosystem": "golang",
       "name": "google.golang.org/grpc",
-      "version": "v1.84.0",
-      "source_url": "https://pkg.go.dev/google.golang.org/grpc@v1.84.0",
-      "purl": "pkg:golang/google.golang.org/grpc@v1.84.0",
-      "integrity": "h1:soMyaPJ8pAak5PIQ0DGBUir0XRo2fRoMqhNWMLlLxO0=",
+      "version": "v1.85.0",
+      "source_url": "https://pkg.go.dev/google.golang.org/grpc@v1.85.0",
+      "purl": "pkg:golang/google.golang.org/grpc@v1.85.0",
+      "integrity": "h1:BPBCfuVRQ1qvBhKDOq9uvQllMvO59rKsYhXpp7Dd8vw=",
       "targets": [
         "binary"
       ],
@@ -1179,7 +1179,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/google.golang.org/grpc@v1.84.0"
+      "source_evidence": "https://pkg.go.dev/google.golang.org/grpc@v1.85.0"
     },
     {
       "ecosystem": "golang",
@@ -1454,10 +1454,10 @@
     {
       "ecosystem": "npm",
       "name": "dompurify",
-      "version": "3.4.16",
-      "source_url": "https://www.npmjs.com/package/dompurify/v/3.4.16",
-      "purl": "pkg:npm/dompurify@3.4.16",
-      "integrity": "sha512-sqo+pNp3qRhCIpbgRi1y8Tgk27Bo2Ry7w0dC1NBeNTdZChWjz9Xb/KOoZbRP/R6pQZ80Qw8YhXw13hWWBbMRnQ==",
+      "version": "3.5.0",
+      "source_url": "https://www.npmjs.com/package/dompurify/v/3.5.0",
+      "purl": "pkg:npm/dompurify@3.5.0",
+      "integrity": "sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==",
       "targets": [
         "browser"
       ],
@@ -1468,7 +1468,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://www.npmjs.com/package/dompurify/v/3.4.16"
+      "source_evidence": "https://www.npmjs.com/package/dompurify/v/3.5.0"
     },
     {
       "ecosystem": "npm",
