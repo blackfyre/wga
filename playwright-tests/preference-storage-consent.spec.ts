@@ -213,9 +213,12 @@ test("a shared board URL does not replace the remembered board", async ({
 
 	await page.goto(`/study-board?board=${remembered}`);
 	await notice(page).getByRole("button", { name: "ACCEPT ALL" }).click();
-	expect(await storedPreferences(page)).toMatchObject({
-		"wga-study-board": remembered,
-	});
+	// CookieConsent applies the decision shortly after the click returns.
+	await expect
+		.poll(() => storedPreferences(page))
+		.toMatchObject({
+			"wga-study-board": remembered,
+		});
 
 	await page.goto(`/study-board?board=${shared}`);
 	await expect(page.locator(`[data-study-board-work='${shared}']`)).toHaveCount(
