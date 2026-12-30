@@ -580,6 +580,9 @@ func TestRequestTelemetryUsesRoutePattern(t *testing.T) {
 			event.Request.Pattern = pattern
 			event.Request.Header.Set("Referer", "https://wga.example/itineraries/"+secret)
 			event.Request.RemoteAddr = "203.0.113.7:4711"
+			event.Request.Method = secret
+			event.Request.Header.Set("Traceparent", "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")
+			event.Request.Header.Set("Tracestate", "visitor=203.0.113.7")
 			cause := fmt.Errorf("load %s from %s", target, event.Request.RemoteAddr)
 
 			recorder := tracetest.NewSpanRecorder()
@@ -621,10 +624,13 @@ func TestRequestTelemetryUsesRoutePattern(t *testing.T) {
 				t.Fatalf("encode Sentry event: %v", err)
 			}
 			span := recorder.Ended()[0]
+			if got := span.Parent().TraceID().String(); got != "4bf92f3577b34da6a3ce929d0e0e4736" {
+				t.Errorf("parent trace = %s, want the propagated trace", got)
+			}
 			logged.cause = nil
 			for sink, text := range map[string]string{
 				"Sentry": string(encoded),
-				"span":   fmt.Sprint(span.Name(), span.Attributes(), span.Events(), span.Status()),
+				"span":   fmt.Sprint(span.Name(), span.Attributes(), span.Events(), span.Status(), span.SpanContext().TraceState(), span.Parent().TraceState()),
 				"log":    fmt.Sprintf("%+v", logged),
 			} {
 				if !strings.Contains(text, strings.TrimPrefix(pattern, "GET ")) {

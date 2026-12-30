@@ -322,3 +322,33 @@ test("keeps ordinary error text and hides opaque addresses", () => {
   expect(event.message).toBe("Unexpected token in JSON. See [path] or [path]");
   expect(event.request?.url).toBe("blob:[redacted]");
 });
+
+test.each([
+  [`Cannot fetch postcard?token=${secret}`, "Cannot fetch [path]"],
+  [`Cannot fetch ?token=${secret}.`, "Cannot fetch [path]."],
+  [
+    `Cannot fetch https://wga.example/postcard?note=a'b&token=${secret}`,
+    "Cannot fetch https://wga.example/postcard",
+  ],
+  [
+    `Failed (/itineraries/${secret}), retry?`,
+    "Failed (/itineraries/{token}), retry?",
+  ],
+  [`fetch('/itineraries/${secret}?a=(${secret})')`, "[path])')"],
+])("scrubs the address in %s", (message, expected) => {
+  const event = scrubSentryEvent({
+    message,
+    exception: { values: [{ type: message, value: message }] },
+    logentry: { message, params: [message] },
+    tags: { address: message },
+    contexts: { page: { address: message }, culture: { locale: "en-GB" } },
+  });
+
+  expect(event.message).toBe(expected);
+  expect(event.exception?.values?.[0]).toMatchObject({
+    type: expected,
+    value: expected,
+  });
+  expect(event.contexts?.culture).toEqual({ locale: "en-GB" });
+  expect(JSON.stringify(event)).not.toContain(secret);
+});

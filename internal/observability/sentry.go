@@ -280,7 +280,7 @@ func (m Monitor) failure(e *core.RequestEvent, returned error, status int, panic
 	failure := requestFailure{
 		cause:     cause,
 		requestID: logging.RequestID(e),
-		method:    e.Request.Method,
+		method:    RequestMethod(e.Request.Method),
 		route:     route,
 		status:    status,
 		category:  category,

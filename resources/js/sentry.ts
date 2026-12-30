@@ -97,13 +97,20 @@ const scrubURL = (value: string): string => {
 };
 
 // Error text can quote an address, for example from fetch or the History API.
-// Any other word with a slash may be a relative address, so it is dropped too.
+// Any other word with a slash or a query may be a relative address, so it is
+// dropped whole: quotes and brackets inside it are not reliable boundaries.
 const scrubText = (value: string): string =>
-  value.replace(/[^\s"'`<>]*\/[^\s"'`<>]*/g, (word) =>
-    word.startsWith("/") || /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(word)
-      ? scrubURL(word)
-      : "[path]",
-  );
+  value.replace(/\S+/g, (word) => {
+    if (!/\/|\?[^"'`)>\].,;:!?]/.test(word)) {
+      return word;
+    }
+    const opening = /^["'`(<[]*/.exec(word)?.[0] ?? "";
+    const closing = /["'`)>\].,;:!]*$/.exec(word)?.[0] ?? "";
+    const address = word.slice(opening.length, word.length - closing.length);
+    const isAddress =
+      address.startsWith("/") || /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(address);
+    return `${opening}${isAddress ? scrubURL(address) : "[path]"}${closing}`;
+  });
 
 const scrubBreadcrumb = (breadcrumb: Sentry.Breadcrumb): Sentry.Breadcrumb => {
   const data: Record<string, unknown> = {};
@@ -142,6 +149,7 @@ const scrubStackFrame = (frame: Sentry.StackFrame): Sentry.StackFrame => {
 
 const scrubException = (exception: Sentry.Exception): Sentry.Exception => ({
   ...exception,
+  type: exception.type && scrubText(exception.type),
   value: exception.value && scrubText(exception.value),
   stacktrace: exception.stacktrace && {
     ...exception.stacktrace,
@@ -171,15 +179,22 @@ const scrubRequest = (request: Sentry.Event["request"]) => {
   };
 };
 
-// "extra" holds a serialised copy of any thrown non-Error value, such as a DOM
-// or HTMX event that carries request addresses, so it is never sent.
+// Free-form fields are never sent. "extra" holds a serialised copy of any thrown
+// non-error value, such as a DOM or HTMX event that carries request addresses.
 export const scrubSentryEvent = (event: Sentry.Event): Sentry.Event => ({
   ...event,
   message: event.message && scrubText(event.message),
   exception: scrubEventException(event.exception),
   request: scrubRequest(event.request),
   breadcrumbs: event.breadcrumbs?.map(scrubBreadcrumb),
+  contexts: event.contexts && {
+    trace: event.contexts.trace,
+    culture: event.contexts.culture,
+  },
   extra: undefined,
+  logentry: undefined,
+  tags: undefined,
+  user: undefined,
 });
 
 type MetadataDocument = {

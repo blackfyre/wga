@@ -87,9 +87,16 @@ func TestFeedbackSourcePage(t *testing.T) {
 		"https://wga.example/itineraries/private?stop=1":                "https://wga.example/itineraries",
 		"https://wga.example/later-feature/private":                     "https://wga.example/later-feature",
 		"https://user:private@wga.example/dual-mode?left=/artists/some": "https://wga.example/dual-mode",
-		"javascript:private": "",
-		"/itineraries/x":     "",
-		"":                   "",
+		"https://wga.example/artists/../itineraries/private":            "https://wga.example/",
+		"https://wga.example/artists/%2e%2E/itineraries/private":        "https://wga.example/",
+		"https://wga.example/artists%2F..%2Fitineraries/private":        "https://wga.example/",
+		`https://wga.example/artists\..\itineraries\private`:            "https://wga.example/",
+		"https://wga.example//itineraries/private":                      "https://wga.example/",
+		"https://wga.example/artists/":                                  "https://wga.example/artists/",
+		"https://wga.example":                                           "https://wga.example",
+		"javascript:private":                                            "",
+		"/itineraries/x":                                                "",
+		"":                                                              "",
 	} {
 		if got := feedbackSourcePage(raw); got != want {
 			t.Errorf("feedbackSourcePage(%q) = %q, want %q", raw, got, want)

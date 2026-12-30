@@ -221,6 +221,8 @@ func (t Tracer) intercept(e *core.RequestEvent, next func() error, responseStatu
 	}
 
 	ctx := t.propagator.Extract(e.Request.Context(), propagation.HeaderCarrier(e.Request.Header))
+	// The client controls the trace state, and the exporter would send it on.
+	ctx = trace.ContextWithRemoteSpanContext(ctx, trace.SpanContextFromContext(ctx).WithTraceState(trace.TraceState{}))
 	route := RequestRoute(e.Request)
 	method := RequestMethod(e.Request.Method)
 	ctx, span := t.tracer.Start(ctx, method+" "+route, trace.WithSpanKind(trace.SpanKindServer))

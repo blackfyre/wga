@@ -19,7 +19,7 @@ Before sending an event to Sentry, the browser SDK SHALL replace every page and 
 #### Scenario: Error text quotes an address
 
 - **WHEN** an error message quotes a page or request address
-- **THEN** the event sent to Sentry contains the route pattern instead of the address
+- **THEN** the event sent to Sentry contains the route pattern, or a fixed placeholder for a relative address, instead of the address
 
 #### Scenario: Address matches no known route pattern
 
