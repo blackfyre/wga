@@ -1,4 +1,8 @@
 import { expect, test } from "@playwright/test";
+import {
+	expectLateEditSurvivesSwap,
+	holdResponse,
+} from "./helpers/text-search";
 
 const viewports = [390, 834, 1440];
 const unavailableLanes = [
@@ -133,3 +137,50 @@ for (const width of viewports) {
 		await expectNoHorizontalOverflow(page);
 	});
 }
+
+test("moving the window while a preset response is loading applies the new window", async ({
+	page,
+}) => {
+	await page.goto("/timeline");
+	const isWindow = (url: URL) =>
+		url.pathname === "/timeline" && url.searchParams.get("from") === "1500";
+	const preset = await holdResponse(
+		page,
+		(url) => url.pathname === "/timeline" && !isWindow(url),
+	);
+	const moved = await holdResponse(page, isWindow);
+
+	await page
+		.getByRole("navigation", { name: "Timeline presets" })
+		.getByRole("link")
+		.last()
+		.click();
+	await preset.request;
+	await page.getByRole("slider", { name: "Range starts" }).fill("1500");
+	await moved.request;
+	preset.release();
+	await page.waitForTimeout(500);
+	moved.release();
+
+	await expect(page).toHaveURL(/[?&]from=1500/);
+	await expect(page.getByRole("slider", { name: "Range starts" })).toHaveValue(
+		"1500",
+	);
+});
+
+test("a slider moved just before a preset swap applies the new window", async ({
+	page,
+}) => {
+	await page.goto("/timeline");
+	await expectLateEditSurvivesSwap(
+		page,
+		page
+			.getByRole("navigation", { name: "Timeline presets" })
+			.getByRole("link")
+			.last(),
+		page.getByRole("slider", { name: "Range starts" }),
+		{ value: "1500" },
+		"from",
+		"1500",
+	);
+});

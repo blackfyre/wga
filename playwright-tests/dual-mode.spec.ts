@@ -3,7 +3,9 @@ import {
 	expectDebouncedSearch,
 	expectHistoryMatchesEachSearchState,
 	expectNavigationAndHistoryUseStateValues,
+	expectTypingSupersedesControl,
 	expectTypingSurvivesInFlightSwap,
+	holdResponse,
 	type TextSearch,
 } from "./helpers/text-search";
 
@@ -421,4 +423,40 @@ test("dual mode artist index history restores each earlier query", async ({
 		"zz",
 		"zq",
 	);
+});
+
+test("typing while a letter response is loading replaces the old pane index", async ({
+	page,
+}) => {
+	await page.goto("/dual-mode?wide=1");
+
+	await expectTypingSupersedesControl(
+		dualModeArtistIndexTextSearch(page),
+		page.locator("#dual-left").getByRole("link", { name: "S", exact: true }),
+		"zzzq",
+		page.locator("#dual-left").getByText("No artists match these filters."),
+	);
+});
+
+test("typing in one pane supersedes a record the other pane is loading into it", async ({
+	page,
+}) => {
+	await page.goto(
+		`/dual-mode?wide=1&left=${encodeURIComponent(artistOnePath)}`,
+	);
+	const right = page.locator("#dual-right");
+	const record = await holdResponse(page, (url) =>
+		(url.searchParams.get("right") ?? "").includes("artwork"),
+	);
+	await page.locator("#dual-left a.wga-record-card").first().click();
+	await record.request;
+
+	await right.locator("#r-name").click();
+	await right.locator("#r-name").pressSequentially("zzzq");
+	record.release();
+
+	await expect(
+		right.getByText("No artists match these filters."),
+	).toBeVisible();
+	await expect(right.locator("#r-name")).toHaveValue("zzzq");
 });

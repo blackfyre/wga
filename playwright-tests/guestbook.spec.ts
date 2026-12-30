@@ -3,6 +3,7 @@ import {
 	expectDebouncedSearch,
 	expectHistoryMatchesEachSearchState,
 	expectNavigationAndHistoryUseStateValues,
+	expectTypingSupersedesControl,
 	expectTypingSurvivesInFlightSwap,
 	type TextSearch,
 } from "./helpers/text-search";
@@ -158,5 +159,18 @@ test("guestbook search history restores each earlier query", async ({
 		guestbookSearchTextSearch(page),
 		"zz",
 		"zq",
+	);
+});
+
+test("typing while a year response is loading replaces the old entries", async ({
+	page,
+}) => {
+	await page.goto("/guestbook");
+
+	await expectTypingSupersedesControl(
+		guestbookSearchTextSearch(page),
+		page.getByRole("link", { name: "ALL", exact: true }),
+		"zzzq",
+		page.getByText("No entries match."),
 	);
 });

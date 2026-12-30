@@ -278,7 +278,11 @@ templ dualBar(v DualModeView) {
 }
 
 templ DualWindowPane(w DualWindow) {
-	<article id={ "dual-" + w.Key } class="wga-dual-pane" aria-label={ w.Key + " window" }>
+	<article id={ "dual-" + w.Key } class="wga-dual-pane" aria-label={ w.Key + " window" }
+		if w.View == "index" {
+			hx-sync="this:replace"
+		}
+	>
 		<div class="flex items-center justify-between gap-3.5 px-7 py-2.5 border-b border-wga-ink/15 shrink-0">
 			<div class="flex items-center gap-2.5 min-w-0">
 				<span class="font-mono text-(length:--t-10) tracking-[1.5px] bg-wga-accent-bg text-wga-bg px-[7px] py-[3px]">{ w.Tag }</span>
@@ -385,7 +389,6 @@ templ dualIndexPane(w DualWindow) {
 		hx-select={ w.SelfSel }
 		hx-swap="outerHTML"
 		hx-trigger="change[!target.hasAttribute('data-text-search')], input[target.hasAttribute('data-text-search')] changed delay:500ms, input changed delay:300ms from:find input[type=range]"
-		hx-sync="this:replace"
 	>
 		for _, hidden := range w.Index.Hidden {
 			<input type="hidden" name={ hidden.Name } value={ hidden.Value }/>
@@ -450,7 +453,7 @@ templ dualIndexPane(w DualWindow) {
 					if row.Unavailable {
 						@dualIndexCard(row)
 					} else {
-						<a href={ templ.URL(row.Href) } hx-get={ row.Href } hx-target={ w.TargetSel } hx-select={ w.TargetSel } hx-swap="outerHTML" class="wga-record-card">
+						<a href={ templ.URL(row.Href) } hx-get={ row.Href } hx-target={ w.TargetSel } hx-select={ w.TargetSel } hx-swap="outerHTML" hx-sync={ w.TargetSel + ":replace" } class="wga-record-card">
 							@dualIndexCard(row)
 						</a>
 					}
@@ -479,7 +482,7 @@ templ dualIndexPane(w DualWindow) {
 									{ row.Name }
 									<span class="block font-mono text-(length:--t-10) tracking-[1px] font-normal text-faint mt-[3px]">NOT DIGITISED</span>
 								} else {
-									<a href={ templ.URL(row.Href) } hx-get={ row.Href } hx-target={ w.TargetSel } hx-select={ w.TargetSel } hx-swap="outerHTML">{ row.Name }</a>
+									<a href={ templ.URL(row.Href) } hx-get={ row.Href } hx-target={ w.TargetSel } hx-select={ w.TargetSel } hx-swap="outerHTML" hx-sync={ w.TargetSel + ":replace" }>{ row.Name }</a>
 								}
 							</th>
 							<td class="font-mono text-(length:--t-11) text-wga-ink/70 whitespace-nowrap">{ row.Dates }</td>
@@ -613,7 +616,7 @@ templ dualWorkPane(w DualWindow) {
 	<p class="font-mono text-(length:--t-11) tracking-[2px] text-muted mb-2.5">03 — ARTWORK</p>
 	<h2 class="text-(length:--t-30) font-semibold tracking-[-0.5px] leading-[1.12]">{ w.Work.Title }</h2>
 	if w.Work.Byline != "" {
-		<a href={ templ.URL(w.Work.ArtistHref) } hx-get={ w.Work.ArtistHref } hx-target={ w.TargetSel } hx-select={ w.TargetSel } hx-swap="outerHTML" class="wga-action-link mt-2 mb-5 block font-mono text-(length:--t-12) tracking-[1px]">{ w.Work.Byline }</a>
+		<a href={ templ.URL(w.Work.ArtistHref) } hx-get={ w.Work.ArtistHref } hx-target={ w.TargetSel } hx-select={ w.TargetSel } hx-swap="outerHTML" hx-sync={ w.TargetSel + ":replace" } class="wga-action-link mt-2 mb-5 block font-mono text-(length:--t-12) tracking-[1px]">{ w.Work.Byline }</a>
 	}
 	<figure class="relative h-[460px] bg-wga-fill border border-wga-ink/15 flex items-center justify-center p-4">
 		if w.Work.Image != "" {
@@ -671,7 +674,7 @@ templ dualCardGrid(cards []DualCard, target string) {
 	<ul class="wga-pane-grid-3 grid grid-cols-3 gap-x-4.5 gap-y-5.5">
 		for _, card := range cards {
 			<li>
-				<a href={ templ.URL(card.Href) } hx-get={ card.Href } hx-target={ target } hx-select={ target } hx-swap="outerHTML" class="wga-record-card">
+				<a href={ templ.URL(card.Href) } hx-get={ card.Href } hx-target={ target } hx-select={ target } hx-swap="outerHTML" hx-sync={ target + ":replace" } class="wga-record-card">
 					@components.Plate(dto.Plate{DisplayURL: card.Thumb, Alt: card.Title, Label: "IMAGE — " + card.Title, Placeholder: "IMAGE — " + card.Title, Aspect: "aspect-[4/5] mb-2.5", Contain: false})
 					<span class="block text-sm font-semibold leading-tight">{ card.Title }</span>
 					<span class="block font-mono text-(length:--t-11) text-muted mt-[3px]">{ card.Meta }</span>

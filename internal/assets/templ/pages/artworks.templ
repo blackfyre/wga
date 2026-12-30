@@ -131,7 +131,6 @@ templ ArtworkSeachFilterBlock(b ArtworkSearchView) {
 		hx-select={ b.HxTarget }
 		hx-swap="outerHTML"
 		hx-indicator="inherit, #artwork-search-indicator"
-		hx-sync="this:replace"
 		method="GET"
 		hx-trigger="change[!target.hasAttribute('data-text-search')], input changed delay:500ms"
 		class="w-full"
@@ -571,7 +570,7 @@ templ ArtworkSearchResultsResponse(r ArtworkSearchResultsView) {
 }
 
 templ ArtworkSearchBlock(s ArtworkSearchView) {
-	<section id="artwork-search" hx-indicator="#artwork-search-skeleton" class="container mx-auto px-4 pb-20 pt-10 md:px-0 wga-enter">
+	<section id="artwork-search" hx-sync="this:replace" hx-indicator="#artwork-search-skeleton" class="container mx-auto px-4 pb-20 pt-10 md:px-0 wga-enter">
 		<p class="mb-3 font-mono text-(length:--t-11) tracking-[2px] text-wga-ink/60">12 — ARTWORK SEARCH</p>
 		<h1 class="mb-3 text-(length:--t-44) font-semibold leading-tight tracking-[-0.5px]">Artworks</h1>
 		<p class="mb-11 max-w-[540px] text-base leading-relaxed text-wga-ink/70">Filter by title, school, form and technique — or narrow by period when you are working through a century rather than a name.</p>

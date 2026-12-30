@@ -3,6 +3,7 @@ import {
 	expectDebouncedSearch,
 	expectHistoryMatchesEachSearchState,
 	expectNavigationAndHistoryUseStateValues,
+	expectTypingSupersedesControl,
 	expectTypingSurvivesInFlightSwap,
 	type TextSearch,
 } from "./helpers/text-search";
@@ -136,5 +137,21 @@ test("glossary search history restores each earlier query", async ({
 		glossarySearchTextSearch(page),
 		"zz",
 		"zq",
+	);
+});
+
+test("typing while a letter response is loading replaces the old terms", async ({
+	page,
+}) => {
+	await page.goto("/glossary");
+
+	await expectTypingSupersedesControl(
+		glossarySearchTextSearch(page),
+		page
+			.getByRole("navigation", { name: "Filter terms by letter" })
+			.getByRole("link")
+			.nth(1),
+		"zzzq",
+		page.getByText("No terms match."),
 	);
 });

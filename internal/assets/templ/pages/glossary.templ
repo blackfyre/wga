@@ -35,7 +35,7 @@ templ GlossaryBlock(view GlossaryView) {
 	if utils.IsHTMXRequest(ctx) {
 		<title>{ utils.GetTitle(ctx) }</title>
 	}
-	<section id="glossary" class="container mx-auto px-4 pb-20 pt-10 md:px-0 wga-enter">
+	<section id="glossary" hx-sync="this:replace" class="container mx-auto px-4 pb-20 pt-10 md:px-0 wga-enter">
 		@components.PageHead("13 — GLOSSARY", "Glossary", "Terms used in the commentaries and catalogue entries.")
 		<nav class="mt-10 flex flex-wrap gap-[2px] border-b border-wga-ink/15 pb-5" aria-label="Filter terms by letter">
 			<a
@@ -55,7 +55,7 @@ templ GlossaryBlock(view GlossaryView) {
 				>{ letter }</a>
 			}
 		</nav>
-		<form id={ GlossarySearchFormID } action="/glossary" method="GET" hx-get="/glossary" hx-target="#glossary" hx-select="#glossary" hx-swap="outerHTML" hx-sync="this:replace" hx-trigger="input changed delay:500ms" class="flex flex-col justify-between gap-3.5 py-5 pb-8 md:flex-row md:items-baseline md:gap-8">
+		<form id={ GlossarySearchFormID } action="/glossary" method="GET" hx-get="/glossary" hx-target="#glossary" hx-select="#glossary" hx-swap="outerHTML" hx-trigger="input changed delay:500ms" class="flex flex-col justify-between gap-3.5 py-5 pb-8 md:flex-row md:items-baseline md:gap-8">
 			if view.SelectedLetter != "" {
 				<input type="hidden" name="letter" value={ view.SelectedLetter }/>
 			}

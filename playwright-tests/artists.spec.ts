@@ -2,7 +2,9 @@ import { expect, type Page, test } from "@playwright/test";
 import {
 	expectDebouncedSearch,
 	expectHistoryMatchesEachSearchState,
+	expectLateEditSurvivesSwap,
 	expectNavigationAndHistoryUseStateValues,
+	expectTypingSupersedesControl,
 	expectTypingSurvivesInFlightSwap,
 	type TextSearch,
 } from "./helpers/text-search";
@@ -302,4 +304,35 @@ test("artist index letter swaps update the document title", async ({
 	await page.getByRole("link", { name: "S", exact: true }).click();
 	await expect(page).toHaveURL(/letter=S/);
 	await expect(page).toHaveTitle("Artists · Letter S - WGA");
+});
+
+test("typing while a letter response is loading replaces the old artists", async ({
+	page,
+}) => {
+	await page.goto("/artists");
+
+	await expectTypingSupersedesControl(
+		artistIndexTextSearch(page),
+		page.getByRole("link", { name: "S", exact: true }),
+		"zzzq",
+		page.getByText("No artists match these filters."),
+	);
+});
+
+test("a school chosen just before a view swap is still applied", async ({
+	page,
+}) => {
+	await page.goto("/artists");
+	const school = page.locator("#artist-school");
+	const value = await school.evaluate(
+		(element) => (element as HTMLSelectElement).options[1].value,
+	);
+	await expectLateEditSurvivesSwap(
+		page,
+		page.locator("#artists-view-list"),
+		school,
+		{ value },
+		"school",
+		value,
+	);
 });
