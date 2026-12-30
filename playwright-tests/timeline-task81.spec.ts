@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+	expectControlKeepsFocus,
 	expectLateEditSurvivesSwap,
 	holdResponse,
 } from "./helpers/text-search";
@@ -166,6 +167,14 @@ test("moving the window while a preset response is loading applies the new windo
 	await expect(page.getByRole("slider", { name: "Range starts" })).toHaveValue(
 		"1500",
 	);
+});
+
+test("timeline presets keep keyboard focus after each swap", async ({
+	page,
+}) => {
+	await page.goto("/timeline");
+	await expectControlKeepsFocus(page, page.locator("#timeline-preset-1"));
+	await expectControlKeepsFocus(page, page.locator("#timeline-preset-0"));
 });
 
 test("a slider moved just before a preset swap applies the new window", async ({

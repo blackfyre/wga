@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import {
+	expectControlKeepsFocus,
 	expectDebouncedSearch,
 	expectHistoryMatchesEachSearchState,
 	expectNavigationAndHistoryUseStateValues,
@@ -436,6 +437,22 @@ test("typing while a letter response is loading replaces the old pane index", as
 		"zzzq",
 		page.locator("#dual-left").getByText("No artists match these filters."),
 	);
+});
+
+test("dual mode index controls keep keyboard focus after each swap", async ({
+	page,
+}) => {
+	await page.goto("/dual-mode?wide=1");
+	for (const id of [
+		"dual-left-letter-S",
+		"dual-right-letter-S",
+		"dual-left-letter-all",
+		"dual-left-view-list",
+		"dual-left-view-grid",
+		"dual-left-sort",
+	]) {
+		await expectControlKeepsFocus(page, page.locator(`#${id}`));
+	}
 });
 
 test("typing in one pane supersedes a record the other pane is loading into it", async ({

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import {
+	expectControlKeepsFocus,
 	expectDebouncedSearch,
 	expectHistoryMatchesEachSearchState,
 	expectLateEditSurvivesSwap,
@@ -317,6 +318,20 @@ test("typing while a letter response is loading replaces the old artists", async
 		"zzzq",
 		page.getByText("No artists match these filters."),
 	);
+});
+
+test("artist index controls keep keyboard focus after each swap", async ({
+	page,
+}) => {
+	await page.goto("/artists");
+	for (const id of [
+		"artists-letter-S",
+		"artists-letter-all",
+		"artists-view-list",
+		"artists-view-grid",
+	]) {
+		await expectControlKeepsFocus(page, page.locator(`#${id}`));
+	}
 });
 
 test("a school chosen just before a view swap is still applied", async ({

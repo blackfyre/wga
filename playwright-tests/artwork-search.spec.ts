@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { showArtworkResultActions } from "./helpers/artwork-search-prefs";
 import {
+	expectControlKeepsFocus,
 	expectDebouncedSearch,
 	expectHistoryMatchesEachSearchState,
 	expectLateEditSurvivesSwap,
@@ -532,6 +533,25 @@ test("a control activated after typing wins over the pending search", async ({
 	await page.waitForTimeout(700);
 	expect(searches).toEqual([]);
 	await expect(page).toHaveURL(/[?&]sort=date/);
+});
+
+test("artwork filter options keep keyboard focus after each swap", async ({
+	page,
+}) => {
+	await page.goto("/artworks");
+	await expectControlKeepsFocus(
+		page,
+		page.locator("[name='art_school'][value='bohemian']"),
+		"Space",
+	);
+	await expect(
+		page.locator("[name='art_school'][value='bohemian']"),
+	).toBeChecked();
+	const type = page.locator("[name='art_type'][value='synthetic-test-type']");
+	const facet = type.locator("xpath=ancestor::details[1]");
+	await facet.locator("summary").click();
+	await expectControlKeepsFocus(page, type, "Space");
+	await expect(type).toBeChecked();
 });
 
 test("the first keystroke aborts another control's loading response", async ({

@@ -253,6 +253,11 @@ export const initTextSearch = (): void => {
 	});
 
 	document.addEventListener("htmx:afterSettle", (event) => {
+		// HTMX has applied autofocus by now. Left on a field that later swaps
+		// preserve, it would take focus back on every one of them.
+		document
+			.querySelector(`${FIELD_SELECTOR}[autofocus]`)
+			?.removeAttribute("autofocus");
 		const form = detailOf(event).requestConfig?.elt;
 		if (!(form instanceof Element)) {
 			return;

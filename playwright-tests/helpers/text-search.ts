@@ -238,6 +238,30 @@ export async function expectTypingSupersedesControl(
 	await expectFocusedAtEnd(search.field, word);
 }
 
+// Activates a block control from the keyboard while its response is delayed and
+// asserts that the counterpart rendered by the swap receives focus.
+export async function expectControlKeepsFocus(
+	page: Page,
+	control: Locator,
+	key = "Enter",
+) {
+	const before = await control.elementHandle();
+	const path = new URL(page.url()).pathname;
+	const response = await holdResponse(page, (url) => url.pathname === path);
+
+	await control.focus();
+	await page.keyboard.press(key);
+	await response.request;
+	response.release();
+
+	// The original control leaving the document proves that the swap ran.
+	await expect
+		.poll(() => before?.evaluate((element) => element.isConnected))
+		.toBe(false);
+	await expect(control).toBeFocused();
+	await page.unroute("**/*");
+}
+
 // Activates another control of the block and edits a form field after that
 // control's response has arrived but before the view transition swaps it in.
 // The edit must be carried into the replacement form and searched.

@@ -357,6 +357,7 @@ templ dualIndexPane(w DualWindow) {
 	<nav class="flex flex-wrap gap-[2px] border-b border-wga-ink/15 pb-5" aria-label={ "Filter " + w.Key + " artists by letter" }>
 		<a
 			href={ templ.URL(w.Index.AllUrl) }
+			id={ "dual-" + w.Key + "-letter-all" }
 			hx-get={ w.Index.AllUrl }
 			hx-target={ w.SelfSel }
 			hx-select={ w.SelfSel }
@@ -368,6 +369,7 @@ templ dualIndexPane(w DualWindow) {
 			if letter.Enabled {
 				<a
 					href={ templ.URL(letter.Href) }
+					id={ "dual-" + w.Key + "-letter-" + letter.Label }
 					hx-get={ letter.Href }
 					hx-target={ w.SelfSel }
 					hx-select={ w.SelfSel }
@@ -388,7 +390,7 @@ templ dualIndexPane(w DualWindow) {
 		hx-target={ w.SelfSel }
 		hx-select={ w.SelfSel }
 		hx-swap="outerHTML"
-		hx-trigger="change[!target.hasAttribute('data-text-search')], input[target.hasAttribute('data-text-search')] changed delay:500ms, input changed delay:300ms from:find input[type=range]"
+		hx-trigger="submit, change[!target.hasAttribute('data-text-search')], input[target.hasAttribute('data-text-search')] changed delay:500ms, input changed delay:300ms from:find input[type=range]"
 	>
 		for _, hidden := range w.Index.Hidden {
 			<input type="hidden" name={ hidden.Name } value={ hidden.Value }/>
@@ -418,6 +420,7 @@ templ dualIndexPane(w DualWindow) {
 		<div class="flex items-center gap-1.5">
 			<a
 				href={ templ.URL(w.Index.GridHref) }
+				id={ "dual-" + w.Key + "-view-grid" }
 				hx-get={ w.Index.GridHref }
 				data-wga-view-pref="grid"
 				hx-target={ w.SelfSel }
@@ -428,6 +431,7 @@ templ dualIndexPane(w DualWindow) {
 			>GRID</a>
 			<a
 				href={ templ.URL(w.Index.ListHref) }
+				id={ "dual-" + w.Key + "-view-list" }
 				hx-get={ w.Index.ListHref }
 				data-wga-view-pref="list"
 				hx-target={ w.SelfSel }
@@ -436,7 +440,7 @@ templ dualIndexPane(w DualWindow) {
 				class={ "border px-3 py-1.5 font-mono text-(length:--t-10) tracking-[1px] transition-colors", templ.KV("border-wga-accent bg-wga-accent-bg text-wga-inv-fg", w.Index.View == "list"), templ.KV("border-control text-wga-ink/70 hover:border-wga-ink", w.Index.View != "list") }
 				aria-current={ dualAriaCurrent(w.Index.View == "list") }
 			>LIST</a>
-			<a href={ templ.URL(w.Index.SortHref) } hx-get={ w.Index.SortHref } hx-target={ w.SelfSel } hx-select={ w.SelfSel } hx-swap="outerHTML" class="wga-action-link ml-1 font-mono text-(length:--t-10) tracking-[1px]">SORT: { w.Index.SortLabel } ↕</a>
+			<a href={ templ.URL(w.Index.SortHref) } id={ "dual-" + w.Key + "-sort" } hx-get={ w.Index.SortHref } hx-target={ w.SelfSel } hx-select={ w.SelfSel } hx-swap="outerHTML" class="wga-action-link ml-1 font-mono text-(length:--t-10) tracking-[1px]">SORT: { w.Index.SortLabel } ↕</a>
 		</div>
 	</div>
 	if len(w.Index.Artists) == 0 {
