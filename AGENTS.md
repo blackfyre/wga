@@ -25,7 +25,7 @@
 
 ## Environment and development
 
-- Use Go 1.27.1 (`go.mod`/`mise.toml`), Bun, and Templ. `devenv shell` is the documented development environment; `mise` pins the same toolchain and exposes equivalent tasks as `mise run <task>`.
+- Use Go 1.27.5 (`go.mod`/`mise.toml`), Bun, and Templ. `devenv shell` is the documented development environment; `mise` pins the same toolchain and exposes equivalent tasks as `mise run <task>`.
 - In a fresh checkout or worktree, run `mise run worktree:setup` once (safe to re-run): it creates a missing `.env`, installs locked Bun dependencies, builds assets, and runs `templ generate`, without which `go vet` cannot embed `internal/assets/public`. Claude Code copies the main checkout's `.env` into its worktrees through `.worktreeinclude`. Concurrent worktrees share the Mailpit and Garage services but need distinct `--port` values for `code:run` and `test:playwright`.
 - `mise run app:init-env` creates `.env` from `.env.example` with a fresh development postcard token key, and never overwrites an existing `.env`. `godotenv.Load()` reads the default `.env` from the process working directory: `code:run` uses the repository root, while `app:run` changes into `dist/`.
 - `wga_data` is likewise relative to the process working directory. `app:run` uses `dist/wga_data`; clear the data directory used by the launcher rather than assuming root `wga_data` is the active one.
