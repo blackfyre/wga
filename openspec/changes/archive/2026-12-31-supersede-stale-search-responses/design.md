@@ -31,7 +31,7 @@ A shared slot alone would let an older edit win: a search typed before a click i
 
 ### A response keeps the slot until its swap has run
 
-HTMX releases the slot when the response has loaded, but a view transition runs the swap later. The script treats the slot as held until `htmx:afterSwap`. Text typed in that gap after another control's response is carried into the replacement field.
+HTMX releases the slot when the response has loaded, but a view transition runs the swap later. The script treats the slot as held until `htmx:afterSwap`. A field edited in that gap, whether text, slider, select or checkbox, is carried into the replacement form, which then searches again.
 
 - **Alternative: target only the results.** Rejected for the reasons recorded in `stabilise-public-text-search`.
 - **Alternative: `hx-sync="this:queue last"`.** Rejected. HTMX drops a queued request once its form has left the document.
