@@ -108,6 +108,25 @@ export const loadSentryConfiguration = (
 // reject requests to sentry.io, so envelopes are sent to the page's origin.
 export const SENTRY_TUNNEL_PATH = "/diagnostics/browser";
 
+// Version 11 collects more personal data, including the visitor's IP address,
+// unless each category is set. Collect only what error monitoring needs.
+export const SENTRY_DATA_COLLECTION: Sentry.BrowserOptions["dataCollection"] = {
+	userInfo: false,
+	cookies: false,
+	httpHeaders: {
+		request: { allow: ["user-agent", "referer"] },
+		response: false,
+	},
+	httpBodies: [],
+	urlQueryParams: false,
+	graphQL: { document: false, variables: false },
+	genAI: { inputs: false, outputs: false },
+	mcp: { inputs: false, outputs: false },
+	databaseQueryData: false,
+	queues: false,
+	stackFrameVariables: false,
+};
+
 export const initialiseSentry = (
 	configuration: SentryConfiguration,
 	initialise: typeof Sentry.init = Sentry.init,
@@ -122,6 +141,7 @@ export const initialiseSentry = (
 			environment: configuration.environment,
 			release: configuration.release,
 			tunnel: SENTRY_TUNNEL_PATH,
+			dataCollection: SENTRY_DATA_COLLECTION,
 			beforeBreadcrumb: scrubBreadcrumb,
 			beforeSend: scrubSentryEvent,
 		});

@@ -1,7 +1,7 @@
 [tools]
 bun = "latest"
 go = "1.27.1"
-"go:github.com/a-h/templ/cmd/templ" = "v0.3.1020"
+"go:github.com/a-h/templ/cmd/templ" = "v0.3.1118"
 "go:github.com/air-verse/air" = "latest"
 "github:golangci/golangci-lint" = "2.14.0"
 "aqua:superfly/flyctl" = "latest"
