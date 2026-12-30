@@ -55,7 +55,7 @@
     "**/*": "prettier --write --ignore-unknown"
   },
   "dependencies": {
-    "@sentry/browser": "^10.74.0",
+    "@sentry/browser": "^11.6.0",
     "baseline-browser-mapping": "^2.11.44",
     "caniuse-lite": "^1.0.30001832",
     "chart.js": "^4.6.3"
