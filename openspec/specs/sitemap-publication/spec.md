@@ -8,7 +8,7 @@ Publish reliable, discoverable XML sitemaps for the Web Gallery of Art's canonic
 
 ### Requirement: Canonical sitemap index publication
 
-The system SHALL publish a valid XML sitemap index at `/sitemap.xml`. The index SHALL reference only same-origin child sitemap URLs beneath `/sitemap/`, and every referenced child sitemap SHALL be retrievable as valid XML.
+The system SHALL publish a valid XML sitemap index at `/sitemap.xml`. The index SHALL reference only same-origin child sitemap URLs beneath `/sitemap/`, and every referenced child sitemap SHALL be retrievable as valid XML. The index and child sitemaps SHALL NOT reference a stylesheet.
 
 #### Scenario: Crawler retrieves the sitemap index
 
@@ -19,6 +19,11 @@ The system SHALL publish a valid XML sitemap index at `/sitemap.xml`. The index 
 
 - **WHEN** a crawler requests a child sitemap URL named by the index
 - **THEN** it receives the corresponding successful XML URL-set response.
+
+#### Scenario: Browser opens a sitemap
+
+- **WHEN** a browser opens the sitemap index or a child sitemap
+- **THEN** it receives the same XML as a crawler, without a stylesheet reference.
 
 ### Requirement: Canonical public collection URL inclusion
 
@@ -70,17 +75,3 @@ The system SHALL publish `robots.txt` with a `Sitemap:` directive naming the abs
 
 - **WHEN** a crawler requests `/robots.txt`
 - **THEN** the response contains a `Sitemap:` directive for the canonical sitemap index URL.
-
-### Requirement: Browser-readable sitemap presentation
-
-The sitemap index and child sitemap XML responses SHALL reference a same-origin XSL stylesheet. The stylesheet SHALL render a human-readable browser view using the site's current visual styling without changing the XML sitemap data or requiring JavaScript.
-
-#### Scenario: Browser renders a sitemap
-
-- **WHEN** a browser opens the sitemap index or a child sitemap
-- **THEN** it renders a readable styled sitemap view using the site's visual language.
-
-#### Scenario: Stylesheet cannot load
-
-- **WHEN** the sitemap XSL stylesheet is unavailable
-- **THEN** the sitemap response remains valid XML that a crawler can parse.
