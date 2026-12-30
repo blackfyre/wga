@@ -24,21 +24,22 @@ Observe one WGA page or flow in a real browser. Report behaviour, not opinion. D
    );
    ```
 
-3. Run it with this command, with your port in `P`. It builds the current source, serves it on loopback with a temporary database, and stops its own server. Do not use `mise run test:playwright` for the probe: `mise run` reloads `.env` over your settings, so error reports or storage could reach real services.
+3. Run it with this command, with your port in `P`. It builds the current source, serves it on loopback with a temporary database, and stops its own server. The application loads `.env` from its working directory, so the server starts in the temporary directory with only the settings listed here; every other one stays unset, and CAPTCHA uses its development bypass. If the flow needs another setting, add it to that list with a dummy value. Do not use `mise run test:playwright` or start the server from the repository: both load `.env`, so error reports or storage could reach real services.
 
    ```sh
    P=8231 T="$(mktemp -d)" && export P T && env -u DISPLAY -u WAYLAND_DISPLAY \
-     BROWSER=true PLAYWRIGHT_HTML_OPEN=never WGA_ENV=development \
-     WGA_PROTOCOL=http WGA_HOSTNAME="localhost:$P" WGA_SEED_SQLITE_PATH= WGA_S3_ENDPOINT= \
-     WGA_SENTRY_DSN= WGA_SENTRY_BROWSER_DSN= OTEL_EXPORTER_OTLP_ENDPOINT= \
-     WGA_SMTP_HOST=127.0.0.1 WGA_SMTP_PORT=1025 WGA_SMTP_USERNAME= WGA_SMTP_PASSWORD= \
-     WGA_SENDER_ADDRESS=probe@example.test WGA_SENDER_NAME=Probe WGA_POSTCARD_FREQUENCY='*/1 * * * *' \
-     mise --no-env exec -- bash -euc '
+     BROWSER=true PLAYWRIGHT_HTML_OPEN=never WGA_PROTOCOL=http WGA_HOSTNAME="localhost:$P" \
+     MAILPIT_URL=http://127.0.0.1:8025 mise --no-env exec -- bash -euc '
        echo "artefacts: $T"
        if curl -s -o /dev/null "localhost:$P"; then echo "port $P is in use"; exit 1; fi
        { bun run build && templ generate && go build -o "$T/wga" ./cmd/wga; } >"$T/build.log" 2>&1 ||
          { tail -20 "$T/build.log"; exit 1; }
-       "$T/wga" serve --dir "$T/data" --http "127.0.0.1:$P" >"$T/server.log" 2>&1 & s=$!
+       key="$(head -c 32 /dev/urandom | base64 | tr "+/" "-_" | tr -d "=")"
+       (cd "$T" && exec env -i WGA_ENV=development WGA_PROTOCOL=http WGA_HOSTNAME="localhost:$P" \
+         WGA_SMTP_HOST=127.0.0.1 WGA_SMTP_PORT=1025 \
+         WGA_SENDER_ADDRESS=probe@example.test WGA_SENDER_NAME=Probe \
+         WGA_POSTCARD_TOKEN_ACTIVE_KEY_ID=probe WGA_POSTCARD_TOKEN_KEYS="{\"probe\":\"$key\"}" \
+         ./wga serve --dir "$T/data" --http "127.0.0.1:$P") >"$T/server.log" 2>&1 & s=$!
        trap "kill $s 2>/dev/null; wait $s 2>/dev/null || true" EXIT
        for _ in $(seq 120); do curl -sfo /dev/null "localhost:$P" && break
          kill -0 $s 2>/dev/null || { tail -20 "$T/server.log"; exit 1; }; sleep 0.5; done
