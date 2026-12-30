@@ -12,8 +12,8 @@ func TestReadBunLockIncludesScopedPackage(t *testing.T) {
 	if err != nil {
 		t.Fatalf("readBunLock() error = %v", err)
 	}
-	if got := packages["@kurkle/color"].version; got != "0.3.4" {
-		t.Fatalf("@kurkle/color version = %q, want 0.3.4", got)
+	if got := packages["@kurkle/color"].version; got != "0.6.7" {
+		t.Fatalf("@kurkle/color version = %q, want 0.6.7", got)
 	}
 }
 
