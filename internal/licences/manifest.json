@@ -1292,10 +1292,10 @@
     {
       "ecosystem": "npm",
       "name": "@kurkle/color",
-      "version": "0.6.7",
-      "source_url": "https://www.npmjs.com/package/@kurkle/color/v/0.6.7",
-      "purl": "pkg:npm/%40kurkle/color@0.6.7",
-      "integrity": "sha512-haXpREVo4Yu/30qaeJrB955ArXRQWMtI+mtcGfxOwsq2awXMM5kaYzatnsfbVYKhMOucQ9zzMhNCEQn6jGE7LQ==",
+      "version": "0.6.6",
+      "source_url": "https://www.npmjs.com/package/@kurkle/color/v/0.6.6",
+      "purl": "pkg:npm/%40kurkle/color@0.6.6",
+      "integrity": "sha512-Bd1NjGyoe27ExXRIBu13YymFP6k/wFxpUkX97Z3RlofLFV43nECB2G8vETZzcZzz2Ct2oRzwYElX65lxyi5UNg==",
       "targets": [
         "browser"
       ],
@@ -1306,7 +1306,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://www.npmjs.com/package/@kurkle/color/v/0.6.7"
+      "source_evidence": "https://www.npmjs.com/package/@kurkle/color/v/0.6.6"
     },
     {
       "ecosystem": "npm",
@@ -1433,10 +1433,10 @@
     {
       "ecosystem": "npm",
       "name": "chart.js",
-      "version": "4.6.4",
-      "source_url": "https://www.npmjs.com/package/chart.js/v/4.6.4",
-      "purl": "pkg:npm/chart.js@4.6.4",
-      "integrity": "sha512-gY/VvLgTTN1lLn3CPDjkaNp3SGj8rYbE0mQy3DAGJO4Gi8wyRz3045j8srUntjZpJCwErHBJ/bww1X9OGnZdAQ==",
+      "version": "4.6.3",
+      "source_url": "https://www.npmjs.com/package/chart.js/v/4.6.3",
+      "purl": "pkg:npm/chart.js@4.6.3",
+      "integrity": "sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==",
       "targets": [
         "browser"
       ],
@@ -1449,7 +1449,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://www.npmjs.com/package/chart.js/v/4.6.4"
+      "source_evidence": "https://www.npmjs.com/package/chart.js/v/4.6.3"
     },
     {
       "ecosystem": "npm",
