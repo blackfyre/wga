@@ -195,8 +195,8 @@ func TestRequestMethodIsBounded(t *testing.T) {
 		"CLIENT-CONTROLLED": "_OTHER",
 	}
 	for method, want := range tests {
-		if got := requestMethod(method); got != want {
-			t.Errorf("requestMethod(%q) = %q, want %q", method, got, want)
+		if got := RequestMethod(method); got != want {
+			t.Errorf("RequestMethod(%q) = %q, want %q", method, got, want)
 		}
 	}
 }

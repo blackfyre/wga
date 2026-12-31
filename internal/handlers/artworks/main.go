@@ -74,7 +74,7 @@ func searchWithCheckpoint(app *pocketbase.PocketBase, c *core.RequestEvent, chec
 	if queryParams.Has("page") {
 		parsed, err := strconv.Atoi(queryParams.Get("page"))
 		if err != nil || parsed < 1 {
-			app.Logger().Error("Invalid page number", "page", queryParams.Get("page"), "error", err)
+			app.Logger().Error("Invalid page number")
 			return utils.BadRequestError(c)
 		}
 		page = parsed
