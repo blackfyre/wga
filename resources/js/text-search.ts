@@ -63,6 +63,9 @@ const lateEdits = new WeakMap<Element, Set<FormField>>();
 // The latest request for a page that is missing from the history cache.
 let historyFetch: XMLHttpRequest | undefined;
 
+const isFetchingHistory = (): boolean =>
+	historyFetch !== undefined && historyFetch.readyState !== XMLHttpRequest.DONE;
+
 type FormField = HTMLInputElement | HTMLSelectElement;
 
 const isFormField = (value: unknown): value is FormField =>
@@ -288,12 +291,13 @@ export const initTextSearch = (): void => {
 		if (!scope) {
 			return;
 		}
-		if (historyFetch && historyFetch.readyState !== XMLHttpRequest.DONE) {
+		if (isFetchingHistory()) {
 			event.preventDefault();
 			return;
 		}
 		const search = () => {
-			if ((elt as HTMLFormElement).isConnected) {
+			// A search that waited for another request resumes here.
+			if ((elt as HTMLFormElement).isConnected && !isFetchingHistory()) {
 				issueRequest?.();
 			}
 		};

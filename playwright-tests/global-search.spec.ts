@@ -250,6 +250,43 @@ test("a search typed just before Back does not start while Back fetches", async 
 	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
 });
 
+test("a search waiting for an opened result does not start while Back fetches", async ({
+	page,
+}) => {
+	await page.goto("/search?q=No+Such+Record");
+	const field = searchField(page);
+	await field.fill("Synthetic");
+	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
+	await page.evaluate(() => sessionStorage.removeItem("htmx-history-cache"));
+	const opened = await holdResponse(page, (url) =>
+		url.pathname.startsWith("/artists/synthetic-artist-01"),
+	);
+	const restored = await holdResponse(
+		page,
+		(url) => url.searchParams.get("q") === "No Such Record",
+	);
+	let searched = false;
+	page.on("request", (request) => {
+		searched ||= new URL(request.url()).searchParams.get("q") === "zzzq";
+	});
+	await field.fill("zzzq");
+	await page
+		.getByRole("link", { name: /^SYNTHETIC ARTIST 01/ })
+		.first()
+		.click();
+	await opened.request;
+	// Outlast the typing pause, so that the search waits for the opened result.
+	await page.waitForTimeout(900);
+	await page.goBack();
+	await restored.request;
+	await page.waitForTimeout(500);
+	restored.release();
+	opened.release();
+
+	await expectSearchShown(page, "No Such Record", "No artist matches that.");
+	expect(searched).toBe(false);
+});
+
 test("a late search reply leaves the next page alone", async ({ page }) => {
 	await page.goto("/search?q=No+Such+Record");
 	const late = await holdResponse(
