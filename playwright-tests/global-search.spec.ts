@@ -221,6 +221,37 @@ test("a late search reply leaves a page that Back has to fetch alone", async ({
 	await expectSearchShown(page, "No Such Record", "No artist matches that.");
 });
 
+test("a search typed just before Back does not start while Back fetches", async ({
+	page,
+}) => {
+	await page.goto("/search?q=No+Such+Record");
+	const field = searchField(page);
+	await field.fill("Synthetic");
+	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
+	await page.evaluate(() => sessionStorage.removeItem("htmx-history-cache"));
+	const restored = await holdResponse(
+		page,
+		(url) => url.searchParams.get("q") === "No Such Record",
+	);
+	let searched = false;
+	page.on("request", (request) => {
+		searched ||= new URL(request.url()).searchParams.get("q") === "zzzq";
+	});
+	await field.fill("zzzq");
+	await page.goBack();
+	await restored.request;
+	// Outlast the typing pause while the search page is still on show.
+	await page.waitForTimeout(900);
+	restored.release();
+
+	await expectSearchShown(page, "No Such Record", "No artist matches that.");
+	expect(searched).toBe(false);
+
+	// Typing searches again once the earlier page is on show.
+	await field.fill("Synthetic");
+	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
+});
+
 test("a late search reply leaves the next page alone", async ({ page }) => {
 	await page.goto("/search?q=No+Such+Record");
 	const late = await holdResponse(

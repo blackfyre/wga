@@ -60,6 +60,9 @@ const abortedForms = new WeakMap<Element, Element>();
 // element that requested it.
 const lateEdits = new WeakMap<Element, Set<FormField>>();
 
+// The latest request for a page that is missing from the history cache.
+let historyFetch: XMLHttpRequest | undefined;
+
 type FormField = HTMLInputElement | HTMLSelectElement;
 
 const isFormField = (value: unknown): value is FormField =>
@@ -113,18 +116,19 @@ type HtmxDetail = {
 	requestConfig?: { elt?: unknown };
 	shouldSwap?: boolean;
 	triggeringEvent?: Event;
+	xhr?: XMLHttpRequest;
 	issueRequest?: (skipConfirmation?: boolean) => void;
 };
 
-// Aborts the request in flight in a sync scope that contains a search form. An
-// itinerary form in the block posts outside the scope and is not affected.
-const abortSearchScope = (scope: Element): void => {
-	if (scope.querySelector(FIELD_SELECTOR)) {
-		// HTMX reads detail.elt, so detail must not be null.
-		scope.dispatchEvent(
-			new CustomEvent("htmx:abort", { bubbles: true, detail: {} }),
-		);
-	}
+// The listing blocks. Forms that post data declare another strategy or none, so
+// their requests are never aborted.
+const BLOCK_SELECTOR = '[hx-sync="this:replace"]';
+
+const abortRequest = (scope: Element): void => {
+	// HTMX reads detail.elt, so detail must not be null.
+	scope.dispatchEvent(
+		new CustomEvent("htmx:abort", { bubbles: true, detail: {} }),
+	);
 };
 
 const detailOf = (event: Event): HtmxDetail =>
@@ -229,10 +233,7 @@ export const initTextSearch = (): void => {
 		}
 		if (!hold.swapping) {
 			holds.delete(scope);
-			// HTMX reads detail.elt, so detail must not be null.
-			scope.dispatchEvent(
-				new CustomEvent("htmx:abort", { bubbles: true, detail: {} }),
-			);
+			abortRequest(scope);
 			return;
 		}
 		const field = event.target;
@@ -250,14 +251,16 @@ export const initTextSearch = (): void => {
 	// by its own request, that request is complete and the abort does nothing.
 	document.addEventListener("htmx:beforeCleanupElement", (event) => {
 		const removed = event.target;
-		if (removed instanceof Element && removed.hasAttribute("hx-sync")) {
-			abortSearchScope(removed);
+		if (removed instanceof Element && removed.matches(BLOCK_SELECTOR)) {
+			abortRequest(removed);
 		}
 	});
-	// A page that is not in the history cache stays on show until it is fetched.
-	document.addEventListener("htmx:historyCacheMiss", () => {
-		for (const scope of document.querySelectorAll("[hx-sync]")) {
-			abortSearchScope(scope);
+	// When the history cache has no copy of a page, the page being left stays on
+	// show until HTMX has fetched the other. No search may start or finish then.
+	document.addEventListener("htmx:historyCacheMiss", (event) => {
+		historyFetch = detailOf(event).xhr;
+		for (const scope of document.querySelectorAll(BLOCK_SELECTOR)) {
+			abortRequest(scope);
 		}
 	});
 
@@ -265,6 +268,10 @@ export const initTextSearch = (): void => {
 		const { elt, triggeringEvent, issueRequest } = detailOf(event);
 		const scope = elt instanceof HTMLFormElement ? syncScopeOf(elt) : null;
 		if (!scope) {
+			return;
+		}
+		if (historyFetch && historyFetch.readyState !== XMLHttpRequest.DONE) {
+			event.preventDefault();
 			return;
 		}
 		const search = () => {

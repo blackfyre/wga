@@ -185,6 +185,8 @@ export async function expectLateReplyKeepsRestoredState(
 	const value = await field.inputValue();
 	await field.fill(first);
 	await expect(page).toHaveURL((url) => url.searchParams.get(param) === first);
+	// HTMX sets up a replaced form shortly after the address changes.
+	await page.waitForTimeout(swapSettle);
 	const late = await holdResponse(
 		page,
 		(url) => url.pathname === path && url.searchParams.get(param) === second,

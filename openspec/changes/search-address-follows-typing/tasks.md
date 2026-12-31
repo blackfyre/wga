@@ -7,5 +7,5 @@
 
 ## 2. Verification
 
-- [x] 2.1 Add Playwright checks to `global-search.spec.ts` for typing, reload, Back after opening a result, Enter, typing during a reply, history, and late replies, and one late-reply check to `artists.spec.ts`. Confirm that they fail without the change.
+- [x] 2.1 Add Playwright checks to `global-search.spec.ts` for typing, reload, Back after opening a result, Enter, typing during a reply, history, and late replies, and one late-reply check each to `artists.spec.ts` and `timeline-task81.spec.ts`. Confirm that they fail without the change.
 - [ ] 2.2 Run `go vet ./...`, `go test ./...`, `golangci-lint run` and the full Playwright suite.

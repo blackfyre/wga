@@ -28,12 +28,17 @@ When a typed search on `/search` shows its results, the browser URL, heading, do
 
 ### Requirement: Late search replies do not alter another page state
 
-When a visitor goes back, goes forward, or opens another page while a request of an enhanced text-search block is still loading, the system SHALL discard its response. The URL, document title, fields, and content SHALL be those of the state that the visitor moved to. This applies to the artists, artworks, Dual Mode, guestbook, glossary, Timeline, and global search blocks.
+When a visitor goes back, goes forward, or opens another page while a request of a listing block is still loading, the system SHALL discard its response. The URL, document title, fields, and content SHALL be those of the state that the visitor moved to. This applies to the artists, artworks, Dual Mode artist index, guestbook, glossary, Timeline, and global search blocks.
 
 #### Scenario: Visitor goes back while a search is loading
 
 - **WHEN** a visitor types a search and goes back before its response arrives
 - **THEN** the earlier state is shown and stays unchanged when the response would have arrived.
+
+#### Scenario: Visitor goes back just after typing
+
+- **WHEN** a visitor types a search, goes back within the 500 ms pause, and the earlier page has to be fetched
+- **THEN** the typed search is not issued and the earlier page is shown.
 
 #### Scenario: Visitor opens another page while a search is loading
 
