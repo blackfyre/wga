@@ -23,7 +23,7 @@
   },
   "homepage": "https://github.com/blackfyre/wga#readme",
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.12",
     "@playwright/test": "^1.66.1",
     "@sentry/cli": "3.7.0",
     "@tailwindcss/postcss": "^4.3.5",
@@ -34,7 +34,7 @@
     "choices.js": "^11.2.4",
     "concurrently": "^10.1.0",
     "cssnano": "^9.0.4",
-    "dompurify": "3.5.1",
+    "dompurify": "3.5.2",
     "dotenv": "^18.0.7",
     "esbuild": "0.28.2",
     "esbuild-plugin-copy": "^2.1.1",
