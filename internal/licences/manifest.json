@@ -421,10 +421,10 @@
     {
       "ecosystem": "golang",
       "name": "github.com/klauspost/compress",
-      "version": "v1.20.5",
-      "source_url": "https://pkg.go.dev/github.com/klauspost/compress@v1.20.5",
-      "purl": "pkg:golang/github.com/klauspost/compress@v1.20.5",
-      "integrity": "h1:rJj5VjH4xQxbnLphg6eqUcDxRFCw1jpMdDY9qXlrwSs=",
+      "version": "v1.21.0",
+      "source_url": "https://pkg.go.dev/github.com/klauspost/compress@v1.21.0",
+      "purl": "pkg:golang/github.com/klauspost/compress@v1.21.0",
+      "integrity": "h1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=",
       "targets": [
         "binary"
       ],
@@ -435,15 +435,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/github.com/klauspost/compress@v1.20.5"
+      "source_evidence": "https://pkg.go.dev/github.com/klauspost/compress@v1.21.0"
     },
     {
       "ecosystem": "golang",
       "name": "github.com/labstack/echo/v5",
-      "version": "v5.4.7",
-      "source_url": "https://pkg.go.dev/github.com/labstack/echo/v5@v5.4.7",
-      "purl": "pkg:golang/github.com/labstack/echo/v5@v5.4.7",
-      "integrity": "h1:u9lyNe8jeR2foESc3l+Pct6kN68WzU9LWCc6bCA96oo=",
+      "version": "v5.5.0",
+      "source_url": "https://pkg.go.dev/github.com/labstack/echo/v5@v5.5.0",
+      "purl": "pkg:golang/github.com/labstack/echo/v5@v5.5.0",
+      "integrity": "h1:3mlGw+kJEznZopzztRx+7nAQ/yuv/4IUxCgHyafDEjU=",
       "targets": [
         "binary"
       ],
@@ -454,7 +454,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/github.com/labstack/echo/v5@v5.4.7"
+      "source_evidence": "https://pkg.go.dev/github.com/labstack/echo/v5@v5.5.0"
     },
     {
       "ecosystem": "golang",
@@ -981,10 +981,10 @@
     {
       "ecosystem": "golang",
       "name": "golang.org/x/crypto",
-      "version": "v0.60.0",
-      "source_url": "https://pkg.go.dev/golang.org/x/crypto@v0.60.0",
-      "purl": "pkg:golang/golang.org/x/crypto@v0.60.0",
-      "integrity": "h1:ZZMKc4TJTB73XU6H3cfAlI5bOWTnn47DUwAop52Vv/I=",
+      "version": "v0.61.0",
+      "source_url": "https://pkg.go.dev/golang.org/x/crypto@v0.61.0",
+      "purl": "pkg:golang/golang.org/x/crypto@v0.61.0",
+      "integrity": "h1:+NM0C+V6ik1W6g+IfnOCluS/oMe9xRcsUPWL5QRmLqU=",
       "targets": [
         "binary"
       ],
@@ -997,7 +997,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/golang.org/x/crypto@v0.60.0"
+      "source_evidence": "https://pkg.go.dev/golang.org/x/crypto@v0.61.0"
     },
     {
       "ecosystem": "golang",
@@ -1021,10 +1021,10 @@
     {
       "ecosystem": "golang",
       "name": "golang.org/x/net",
-      "version": "v0.64.0",
-      "source_url": "https://pkg.go.dev/golang.org/x/net@v0.64.0",
-      "purl": "pkg:golang/golang.org/x/net@v0.64.0",
-      "integrity": "h1:53ifrhEzp+ONK30skBCpjs0ucZyn/eIpWUhqQQjrFNM=",
+      "version": "v0.65.0",
+      "source_url": "https://pkg.go.dev/golang.org/x/net@v0.65.0",
+      "purl": "pkg:golang/golang.org/x/net@v0.65.0",
+      "integrity": "h1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=",
       "targets": [
         "binary"
       ],
@@ -1037,7 +1037,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/golang.org/x/net@v0.64.0"
+      "source_evidence": "https://pkg.go.dev/golang.org/x/net@v0.65.0"
     },
     {
       "ecosystem": "golang",
@@ -1080,10 +1080,10 @@
     {
       "ecosystem": "golang",
       "name": "golang.org/x/sys",
-      "version": "v0.50.0",
-      "source_url": "https://pkg.go.dev/golang.org/x/sys@v0.50.0",
-      "purl": "pkg:golang/golang.org/x/sys@v0.50.0",
-      "integrity": "h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=",
+      "version": "v0.51.0",
+      "source_url": "https://pkg.go.dev/golang.org/x/sys@v0.51.0",
+      "purl": "pkg:golang/golang.org/x/sys@v0.51.0",
+      "integrity": "h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=",
       "targets": [
         "binary"
       ],
@@ -1094,15 +1094,15 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/golang.org/x/sys@v0.50.0"
+      "source_evidence": "https://pkg.go.dev/golang.org/x/sys@v0.51.0"
     },
     {
       "ecosystem": "golang",
       "name": "golang.org/x/text",
-      "version": "v0.44.0",
-      "source_url": "https://pkg.go.dev/golang.org/x/text@v0.44.0",
-      "purl": "pkg:golang/golang.org/x/text@v0.44.0",
-      "integrity": "h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=",
+      "version": "v0.45.0",
+      "source_url": "https://pkg.go.dev/golang.org/x/text@v0.45.0",
+      "purl": "pkg:golang/golang.org/x/text@v0.45.0",
+      "integrity": "h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=",
       "targets": [
         "binary"
       ],
@@ -1113,7 +1113,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/golang.org/x/text@v0.44.0"
+      "source_evidence": "https://pkg.go.dev/golang.org/x/text@v0.45.0"
     },
     {
       "ecosystem": "golang",
@@ -1160,10 +1160,10 @@
     {
       "ecosystem": "golang",
       "name": "google.golang.org/grpc",
-      "version": "v1.85.0",
-      "source_url": "https://pkg.go.dev/google.golang.org/grpc@v1.85.0",
-      "purl": "pkg:golang/google.golang.org/grpc@v1.85.0",
-      "integrity": "h1:BPBCfuVRQ1qvBhKDOq9uvQllMvO59rKsYhXpp7Dd8vw=",
+      "version": "v1.86.0",
+      "source_url": "https://pkg.go.dev/google.golang.org/grpc@v1.86.0",
+      "purl": "pkg:golang/google.golang.org/grpc@v1.86.0",
+      "integrity": "h1:6fjQ2dP70r1tBE0hu+9JwTqJQFM4DtwWP/nh21yt97k=",
       "targets": [
         "binary"
       ],
@@ -1179,7 +1179,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://pkg.go.dev/google.golang.org/grpc@v1.85.0"
+      "source_evidence": "https://pkg.go.dev/google.golang.org/grpc@v1.86.0"
     },
     {
       "ecosystem": "golang",
