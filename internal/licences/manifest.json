@@ -1454,10 +1454,10 @@
     {
       "ecosystem": "npm",
       "name": "dompurify",
-      "version": "3.5.1",
-      "source_url": "https://www.npmjs.com/package/dompurify/v/3.5.1",
-      "purl": "pkg:npm/dompurify@3.5.1",
-      "integrity": "sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==",
+      "version": "3.5.2",
+      "source_url": "https://www.npmjs.com/package/dompurify/v/3.5.2",
+      "purl": "pkg:npm/dompurify@3.5.2",
+      "integrity": "sha512-RvrJuC66vrhoj+qX7KJCM8b4831WYkav0NakRZhnAT283CIBYTfl87wAkqO6r9OPKJDoaNcMexNQRIDW94azOg==",
       "targets": [
         "browser"
       ],
@@ -1468,7 +1468,7 @@
         "notice": "",
         "handling": "Include this licence text and any supplied NOTICE material in distributed notices."
       },
-      "source_evidence": "https://www.npmjs.com/package/dompurify/v/3.5.1"
+      "source_evidence": "https://www.npmjs.com/package/dompurify/v/3.5.2"
     },
     {
       "ecosystem": "npm",
