@@ -14,19 +14,16 @@ func TestGuestbookBlockAlwaysRendersSigningLink(t *testing.T) {
 	tests := []struct {
 		name         string
 		selectedYear string
-		currentYear  string
 		wantSignLink bool
 	}{
 		{
 			name:         "current year",
 			selectedYear: "2026",
-			currentYear:  "2026",
 			wantSignLink: true,
 		},
 		{
 			name:         "past year",
 			selectedYear: "2025",
-			currentYear:  "2026",
 			wantSignLink: true,
 		},
 	}
@@ -36,7 +33,6 @@ func TestGuestbookBlockAlwaysRendersSigningLink(t *testing.T) {
 			var output bytes.Buffer
 			content := GuestbookView{
 				SelectedYear: tt.selectedYear,
-				CurrentYear:  tt.currentYear,
 			}
 
 			if err := GuestbookBlock(content).Render(context.Background(), &output); err != nil {
@@ -103,10 +99,12 @@ func TestGuestbookEntryEscapesMessageAndRendersHistoricalMetadata(t *testing.T) 
 }
 
 func TestGuestbookURLPreservesSearchYearAndBoundedShow(t *testing.T) {
-	view := GuestbookView{Query: "blue chapel"}
-	got := guestbookURL(view, "2025", 20)
-	if got != "/guestbook?q=blue+chapel&show=20&year=2025" {
+	view := GuestbookView{Query: "blue chapel", SelectedYear: "2025"}
+	if got := guestbookURL(view, "2024"); got != "/guestbook?q=blue+chapel&year=2024" {
 		t.Fatalf("guestbook URL = %q", got)
+	}
+	if got := guestbookRangeURL(view, 11, 120); got != "/guestbook?from=11&q=blue+chapel&show=120&year=2025" {
+		t.Fatalf("guestbook range URL = %q", got)
 	}
 }
 

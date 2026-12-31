@@ -10,12 +10,16 @@ import (
 )
 
 type GuestbookView struct {
-	Total        int
-	Query        string
+	Total int
+	Query string
+	// From and Shown are the 1-based positions of the first and last visible
+	// entries. Offset counts the matching entries before the first one in
+	// Entries, which differs from From when a response only adds entries.
+	From         int
 	Shown        int
+	Offset       int
 	ScopeTotal   int
 	SelectedYear string
-	CurrentYear  string
 	YearOptions  []string
 	Entries      dto.GuestbookEntries
 	Form         GuestbookFormView
@@ -27,6 +31,9 @@ type GuestbookView struct {
 // GuestbookSearchFormID identifies the guestbook search form; HTMX sends it
 // as HX-Trigger for requests the form issues.
 const GuestbookSearchFormID = "guestbook-search"
+
+// GuestbookMoreLinkID identifies the LOAD 10 MORE link in HX-Trigger.
+const GuestbookMoreLinkID = "guestbook-more"
 
 type GuestbookFormView struct {
 	Name          string
@@ -74,19 +81,17 @@ templ GuestbookBlock(v GuestbookView) {
 					<p>{ guestbookHeading(v.SelectedYear) }</p>
 				</div>
 				if len(v.Entries) > 0 {
-					@GuestbookEntries(v.Entries)
-					<div class="mt-6 flex items-center justify-between gap-4">
-						<p class="font-mono text-(length:--t-11) text-wga-ink/60">SHOWING { strconv.Itoa(v.Shown) } OF { strconv.Itoa(v.ScopeTotal) }</p>
-						if v.Shown < v.ScopeTotal {
-							<a href={ templ.URL(guestbookURL(v, v.SelectedYear, v.Shown+10)) } hx-get={ guestbookURL(v, v.SelectedYear, v.Shown+10) } hx-target="#guestbook" hx-select="#guestbook" hx-swap="outerHTML" class="border border-wga-ink/25 px-3.5 py-2 font-mono text-(length:--t-11) tracking-[1px]">LOAD 10 MORE →</a>
-						} else {
-							<p class="font-mono text-(length:--t-11) tracking-[1px] text-wga-ink/40">ALL SHOWN</p>
-						}
-					</div>
+					if v.From > 1 {
+						<div class="pt-5">
+							<a href={ templ.URL(guestbookRangeURL(v, 1, v.From-1)) } hx-get={ guestbookRangeURL(v, 1, v.From-1) } hx-target="#guestbook" hx-select="#guestbook" hx-swap="outerHTML" class="wga-action-link font-mono text-(length:--t-11) tracking-[1px]">← NEWER ENTRIES</a>
+						</div>
+					}
+					@GuestbookEntries(v.Entries, v.Offset)
+					@GuestbookPaging(v)
 				} else {
 					<div class="py-12">
 						<p class="mb-2 text-(length:--t-17) font-semibold">No entries match.</p>
-						<a href="/guestbook" hx-get="/guestbook" hx-target="#guestbook" hx-select="#guestbook" hx-swap="outerHTML" class="wga-action-link font-mono text-(length:--t-11) tracking-[1px]">CLEAR SEARCH AND YEAR →</a>
+						<a href="/guestbook?year=all" hx-get="/guestbook?year=all" hx-target="#guestbook" hx-select="#guestbook" hx-swap="outerHTML" class="wga-action-link font-mono text-(length:--t-11) tracking-[1px]">CLEAR SEARCH AND YEAR →</a>
 					</div>
 				}
 			</div>
@@ -139,11 +144,35 @@ templ GuestbookEntryForm(v GuestbookFormView) {
 	}
 }
 
-templ GuestbookEntries(entries dto.GuestbookEntries) {
+// GuestbookPaging states the visible range. Its link answers with
+// GuestbookMoreEntries, which replaces this row and adds to the list.
+templ GuestbookPaging(v GuestbookView) {
+	<div id="guestbook-paging" class="mt-6 flex items-center justify-between gap-4">
+		<p class="font-mono text-(length:--t-11) text-wga-ink/60">SHOWING { guestbookRange(v) } OF { strconv.Itoa(v.ScopeTotal) }</p>
+		if v.Shown < v.ScopeTotal {
+			<a id={ GuestbookMoreLinkID } href={ templ.URL(guestbookRangeURL(v, v.From, v.Shown+10)) } hx-get={ guestbookRangeURL(v, v.From, v.Shown+10) } hx-target="#guestbook-paging" hx-select="#guestbook-paging" hx-swap="outerHTML" class="border border-wga-ink/25 px-3.5 py-2 font-mono text-(length:--t-11) tracking-[1px]">LOAD 10 MORE →</a>
+		} else {
+			<p class="font-mono text-(length:--t-11) tracking-[1px] text-wga-ink/40">ALL SHOWN</p>
+		}
+	</div>
+}
+
+// GuestbookMoreEntries is the response to LOAD 10 MORE: the next paging row and
+// the added entries, which HTMX appends to the visible list.
+templ GuestbookMoreEntries(v GuestbookView) {
+	@GuestbookPaging(v)
+	<div hx-swap-oob="beforeend:#guestbook-entries">
+		for index, entry := range v.Entries {
+			@GuestbookEntry(entry, v.Offset+index)
+		}
+	</div>
+}
+
+templ GuestbookEntries(entries dto.GuestbookEntries, offset int) {
 	<div class="flow-root" data-kbd-list data-kbd-cols="1">
-		<div class="divide-y divide-wga-ink/15 gb-entries">
+		<div id="guestbook-entries" class="divide-y divide-wga-ink/15 gb-entries">
 			for index, entry := range entries {
-				@GuestbookEntry(entry, index)
+				@GuestbookEntry(entry, offset+index)
 			}
 		</div>
 	</div>
@@ -152,8 +181,8 @@ templ GuestbookEntries(entries dto.GuestbookEntries) {
 templ GuestbookYearLink(v GuestbookView, value string, label string) {
 	<a
 		id={ "guestbook-year-" + value }
-		href={ templ.URL(guestbookURL(v, value, 0)) }
-		hx-get={ guestbookURL(v, value, 0) }
+		href={ templ.URL(guestbookURL(v, value)) }
+		hx-get={ guestbookURL(v, value) }
 		hx-target="#guestbook"
 		hx-select="#guestbook"
 		hx-swap="outerHTML"
@@ -197,17 +226,40 @@ func guestbookAriaCurrent(active bool) string {
 	return "false"
 }
 
-func guestbookURL(v GuestbookView, year string, show int) string {
-	values := url.Values{}
-	if v.Query != "" {
-		values.Set("q", v.Query)
+func guestbookURL(v GuestbookView, year string) string {
+	return "/guestbook?" + guestbookValues(v, year).Encode()
+}
+
+// guestbookRangeURL addresses the selected archive from one entry position to
+// another; the defaults are omitted.
+func guestbookRangeURL(v GuestbookView, from int, show int) string {
+	values := guestbookValues(v, v.SelectedYear)
+	if from > 1 {
+		values.Set("from", strconv.Itoa(from))
 	}
-	values.Set("year", year)
 	if show > 10 {
 		values.Set("show", strconv.Itoa(show))
 	}
 
 	return "/guestbook?" + values.Encode()
+}
+
+func guestbookValues(v GuestbookView, year string) url.Values {
+	values := url.Values{}
+	if v.Query != "" {
+		values.Set("q", v.Query)
+	}
+	values.Set("year", year)
+
+	return values
+}
+
+func guestbookRange(v GuestbookView) string {
+	if v.From > 1 {
+		return strconv.Itoa(v.From) + "–" + strconv.Itoa(v.Shown)
+	}
+
+	return strconv.Itoa(v.Shown)
 }
 
 func guestbookHeading(year string) string {

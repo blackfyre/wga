@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/blackfyre/wga/internal/assets/templ/pages"
 	"github.com/blackfyre/wga/internal/constants"
 	"github.com/blackfyre/wga/internal/hooks"
 	"github.com/blackfyre/wga/internal/logging"
@@ -23,10 +24,17 @@ import (
 	"github.com/pocketbase/pocketbase/tools/router"
 )
 
+// guestbookTestNow keeps the year rules independent of the day the tests run.
+var guestbookTestNow = time.Date(2026, time.August, 23, 12, 0, 0, 0, time.UTC)
+
+func guestbookTestFilters(target string) filters {
+	request := httptest.NewRequest(http.MethodGet, target, nil)
+	return buildFilters(&core.RequestEvent{Event: router.Event{Request: request}}, "2024", guestbookTestNow)
+}
+
 func TestBuildFiltersEnforcesApprovedNewestFirstArchive(t *testing.T) {
-	request := httptest.NewRequest(http.MethodGet, "/guestbook?q=%20%20Jane%20%20&year=all&show=500&sort=oldest", nil)
-	got := buildFilters(&core.RequestEvent{Event: router.Event{Request: request}}, "2026")
-	want := filters{Query: "Jane", Year: "all", Show: 100}
+	got := guestbookTestFilters("/guestbook?q=%20%20Jane%20%20&year=all&from=151&show=500&sort=oldest")
+	want := filters{Query: "Jane", Year: "all", From: 151, Show: 500}
 	if got != want {
 		t.Fatalf("filters = %#v, want %#v", got, want)
 	}
@@ -40,13 +48,120 @@ func TestBuildFiltersEnforcesApprovedNewestFirstArchive(t *testing.T) {
 	}
 }
 
-func TestBuildFiltersRejectsInvalidYearAndBoundsShow(t *testing.T) {
-	request := httptest.NewRequest(http.MethodGet, "/guestbook?year=1997&show=2", nil)
-	got := buildFilters(&core.RequestEvent{Event: router.Event{Request: request}}, "2026")
-	want := filters{Year: "2026", Show: guestbookPageSize}
-	if got != want {
-		t.Fatalf("filters = %#v, want %#v", got, want)
+func TestBuildFiltersDefaultsInvalidValues(t *testing.T) {
+	want := filters{Year: "2024", From: 1, Show: guestbookPageSize}
+	for _, query := range []string{"", "?year=1997&show=2", "?year=2027&from=0", "?year=x&show=x&from=11"} {
+		if got := guestbookTestFilters("/guestbook" + query); got != want {
+			t.Errorf("filters for %q = %#v, want %#v", query, got, want)
+		}
 	}
+	if got := guestbookTestFilters("/guestbook?year=2026").Year; got != "2026" {
+		t.Errorf("explicit year without entries = %q, want it kept", got)
+	}
+}
+
+func TestWindowBoundsEveryResponse(t *testing.T) {
+	tests := []struct {
+		name                  string
+		from, show, total     int
+		more                  bool
+		wantOffset, wantLimit int
+		wantFrom              int
+	}{
+		{"first page", 1, 10, 250, false, 0, 10, 1},
+		{"up to the limit", 1, 100, 250, false, 0, 100, 1},
+		{"beyond the limit keeps the end", 1, 110, 250, false, 10, 100, 11},
+		{"position beyond the archive", 1, 1 << 60, 250, false, 150, 100, 151},
+		{"fewer entries than a page", 1, 10, 4, false, 0, 4, 1},
+		{"no entries", 1, 10, 0, false, 0, 0, 1},
+		{"next page beyond the limit", 1, 110, 250, true, 100, 10, 1},
+		{"next page after a reload", 151, 260, 400, true, 250, 10, 151},
+		{"last partial page", 1, 260, 253, true, 250, 3, 1},
+		{"next page from an uneven position", 1, 25, 250, true, 15, 10, 1},
+		{"nothing left", 1, 260, 250, true, 250, 0, 1},
+		{"entries withdrawn meanwhile", 1, 260, 200, true, 200, 0, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			selected := filters{From: tt.from, Show: tt.show}
+			offset, limit := selected.window(tt.total, tt.more)
+			if offset != tt.wantOffset || limit != tt.wantLimit || selected.From != tt.wantFrom {
+				t.Errorf("window = offset %d limit %d from %d, want %d %d %d", offset, limit, selected.From, tt.wantOffset, tt.wantLimit, tt.wantFrom)
+			}
+		})
+	}
+}
+
+func getGuestbook(t *testing.T, app core.App, target string, headers map[string]string) string {
+	t.Helper()
+	request := httptest.NewRequest(http.MethodGet, target, nil)
+	for name, value := range headers {
+		request.Header.Set(name, value)
+	}
+	recorder := httptest.NewRecorder()
+	event := &core.RequestEvent{App: app, Event: router.Event{Request: request, Response: recorder}}
+	if err := renderGuestbook(app, event, http.StatusOK, pages.GuestbookFormView{}); err != nil {
+		t.Fatalf("render %s: %v", target, err)
+	}
+	return recorder.Body.String()
+}
+
+func assertMarkup(t *testing.T, markup string, entries int, present []string, absent []string) {
+	t.Helper()
+	if got := strings.Count(markup, `class="gb-entry `); got != entries {
+		t.Errorf("entries = %d, want %d", got, entries)
+	}
+	for _, text := range present {
+		if !strings.Contains(markup, text) {
+			t.Errorf("markup does not contain %q", text)
+		}
+	}
+	for _, text := range absent {
+		if strings.Contains(markup, text) {
+			t.Errorf("markup contains %q", text)
+		}
+	}
+}
+
+func TestGuestbookOpensOnNewestYearWithApprovedEntries(t *testing.T) {
+	app := newGuestbookTestApp(t)
+	assertMarkup(t, getGuestbook(t, app, "/guestbook", nil), 0, []string{"ALL ENTRIES", "No entries match."}, nil)
+
+	saveGuestbookEntry(t, app, guestbookStateApproved, "2018-03-02 00:00:00.000Z", "Older", "Rome", "Older note", "")
+	saveGuestbookEntry(t, app, guestbookStateApproved, "2019-03-02 00:00:00.000Z", "Newest", "Rome", "Newest note", "")
+	saveGuestbookEntry(t, app, guestbookStateUnreviewed, "2020-03-02 00:00:00.000Z", "Private", "Rome", "Private note", "")
+
+	assertMarkup(t, getGuestbook(t, app, "/guestbook", nil), 1,
+		[]string{"ENTRIES FROM 2019", "Newest note", `id="guestbook-year-2018"`},
+		[]string{"Older note", "Private note", `id="guestbook-year-2020"`})
+
+	empty := getGuestbook(t, app, "/guestbook?year=2020&q=nothing", nil)
+	assertMarkup(t, empty, 0, []string{`href="/guestbook?year=all"`, "CLEAR SEARCH AND YEAR"}, nil)
+	assertMarkup(t, getGuestbook(t, app, "/guestbook?year=all", nil), 2, []string{"Newest note", "Older note", "ALL SHOWN"}, []string{"LOAD 10 MORE"})
+}
+
+func TestGuestbookLoadsPastOneHundredEntriesInBoundedResponses(t *testing.T) {
+	app := newGuestbookTestApp(t)
+	const total = 115
+	start := time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)
+	for i := 1; i <= total; i++ {
+		saveGuestbookEntry(t, app, guestbookStateApproved, formatPocketBaseTime(start.Add(-time.Duration(i)*time.Hour)), "Visitor", "Rome", fmt.Sprintf("Note %03d.", i), "")
+	}
+	more := map[string]string{"HX-Request": "true", "HX-Trigger": pages.GuestbookMoreLinkID, "HX-Target": "guestbook-paging"}
+
+	assertMarkup(t, getGuestbook(t, app, "/guestbook?year=all&show=100", nil), 100,
+		[]string{"SHOWING 100 OF 115", `hx-get="/guestbook?show=110&amp;year=all"`}, []string{"NEWER ENTRIES"})
+	assertMarkup(t, getGuestbook(t, app, "/guestbook?year=all&show=110", more), 10,
+		[]string{"Note 101.", "Note 110.", "SHOWING 110 OF 115", "LOAD 10 MORE", `hx-swap-oob="beforeend:#guestbook-entries"`, `data-kbd-idx="100"`},
+		[]string{"Note 100.", "Note 111.", `id="guestbook"`})
+	assertMarkup(t, getGuestbook(t, app, "/guestbook?year=all&show=120", more), 5,
+		[]string{"Note 111.", "Note 115.", "SHOWING 115 OF 115", "ALL SHOWN"}, []string{"LOAD 10 MORE"})
+
+	// A full page for the same address stays bounded and leads back.
+	assertMarkup(t, getGuestbook(t, app, "/guestbook?year=all&show=110", nil), 100,
+		[]string{"Note 011.", "Note 110.", "SHOWING 11–110 OF 115", `href="/guestbook?year=all"`, "NEWER ENTRIES", `href="/guestbook?from=11&amp;show=120&amp;year=all"`},
+		[]string{"Note 010.", "Note 111."})
+	assertMarkup(t, getGuestbook(t, app, "/guestbook?year=all&show=999999", nil), 100, []string{"SHOWING 16–115 OF 115", "ALL SHOWN"}, []string{"LOAD 10 MORE"})
 }
 
 func TestPrepareSubmissionValidationAndHoneypot(t *testing.T) {
@@ -117,7 +232,7 @@ func TestRepositoryModerationSearchYearOrderAndMetadata(t *testing.T) {
 	if total != 3 || scopeTotal != 2 {
 		t.Fatalf("counts = total %d scope %d", total, scopeTotal)
 	}
-	entries, err := repo.publicEntries(selected, 10)
+	entries, err := repo.publicEntries(selected, 10, 0)
 	if err != nil {
 		t.Fatalf("list public entries: %v", err)
 	}
@@ -128,7 +243,7 @@ func TestRepositoryModerationSearchYearOrderAndMetadata(t *testing.T) {
 		t.Fatalf("public metadata/privacy = %#v", entries[0])
 	}
 
-	assertYearOptions(t, app, []string{"2026", "2025", "2024"})
+	assertYearOptions(t, app, []string{"2025", "2024"})
 }
 
 func TestApprovedYearsDistinctDescendingExcludesUnapproved(t *testing.T) {
@@ -230,7 +345,7 @@ func TestWithdrawalRedactsPersonalFieldsAtPersistenceBoundary(t *testing.T) {
 	if redacted.GetString("moderation_state") != guestbookStateRejected {
 		t.Fatalf("withdrawal outcome = %q, want %q", redacted.GetString("moderation_state"), guestbookStateRejected)
 	}
-	entries, err := (repository{app: app}).publicEntries(filters{Year: "all", Show: 10}, 10)
+	entries, err := (repository{app: app}).publicEntries(filters{Year: "all", Show: 10}, 10, 0)
 	if err != nil {
 		t.Fatalf("list entries after withdrawal: %v", err)
 	}
@@ -615,7 +730,7 @@ func saveGuestbookEntry(t *testing.T, app core.App, state, created, name, locati
 
 func assertYearOptions(t *testing.T, app core.App, want []string) {
 	t.Helper()
-	got, err := yearOptions(app, "2026")
+	got, err := yearOptions(app)
 	if err != nil {
 		t.Fatalf("get year options: %v", err)
 	}

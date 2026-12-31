@@ -3,7 +3,6 @@ package guestbook
 import (
 	"bytes"
 	"errors"
-	"fmt"
 	"net/http"
 	neturl "net/url"
 	"strconv"
@@ -26,80 +25,99 @@ import (
 const (
 	guestbookYearsCacheTTL = 10 * time.Minute
 	guestbookPageSize      = 10
+	// guestbookMaxEntries bounds the entries one response can carry.
+	guestbookMaxEntries = 100
+
+	yearAll = "all"
 )
 
 type filters struct {
 	Query string
 	Year  string
-	Show  int
+	// From and Show are the 1-based positions of the first and last requested
+	// entries, newest first.
+	From int
+	Show int
 }
 
-func buildFilters(c *core.RequestEvent, currentYear string) filters {
-	show, err := strconv.Atoi(c.Request.URL.Query().Get("show"))
+// buildFilters parses the archive state. A missing or invalid year falls back
+// to defaultYear; now bounds the years a visitor can ask for.
+func buildFilters(c *core.RequestEvent, defaultYear string, now time.Time) filters {
+	query := c.Request.URL.Query()
+	show, err := strconv.Atoi(query.Get("show"))
 	if err != nil || show < guestbookPageSize {
 		show = guestbookPageSize
 	}
-	if show > 100 {
-		show = 100
+	from, err := strconv.Atoi(query.Get("from"))
+	if err != nil || from < 1 || from > show {
+		from = 1
 	}
 
-	year := c.Request.URL.Query().Get("year")
-	if year == "" {
-		year = currentYear
-	}
-	if year != "all" {
+	year := query.Get("year")
+	if year != yearAll {
 		parsedYear, err := strconv.Atoi(year)
-		if err != nil || parsedYear < 1998 || parsedYear > time.Now().Year() {
-			year = currentYear
+		if err != nil || parsedYear < 1998 || parsedYear > now.UTC().Year() {
+			year = defaultYear
 		}
 	}
 
 	return filters{
-		Query: strings.TrimSpace(c.Request.URL.Query().Get("q")),
+		Query: strings.TrimSpace(query.Get("q")),
 		Year:  year,
+		From:  from,
 		Show:  show,
 	}
+}
+
+// window clamps the requested positions to the matching entries and returns the
+// offset and number of entries to load, never more than guestbookMaxEntries. A
+// longer range keeps its end, so continuing from it stays possible. With more
+// set, only the last page is loaded, for a list that already shows the rest.
+func (f *filters) window(scopeTotal int, more bool) (int, int) {
+	if more {
+		offset := min(f.Show-guestbookPageSize, scopeTotal)
+		return offset, min(guestbookPageSize, scopeTotal-offset)
+	}
+	f.Show = min(f.Show, scopeTotal)
+	f.From = max(1, min(f.From, f.Show), f.Show-guestbookMaxEntries+1)
+
+	return f.From - 1, f.Show - f.From + 1
 }
 
 func (f filters) buildFilter() (string, dbx.Params) {
 	return publicFilter(f)
 }
 
-func yearOptions(app core.App, currentYear string) ([]string, error) {
-	years, err := utils.GetOrLoadCachedValue(app, constants.CacheGuestbookYears, guestbookYearsCacheTTL, func() ([]string, error) {
+func yearOptions(app core.App) ([]string, error) {
+	return utils.GetOrLoadCachedValue(app, constants.CacheGuestbookYears, guestbookYearsCacheTTL, func() ([]string, error) {
 		return (repository{app: app}).approvedYears()
 	})
-	if err != nil {
-		return nil, err
-	}
-
-	return withCurrentYear(years, currentYear), nil
 }
 
-func withCurrentYear(years []string, currentYear string) []string {
-	for _, year := range years {
-		if year == currentYear {
-			return years
-		}
+// openingYear is the year shown when the visitor chose none: the newest year
+// with approved entries, or the whole archive when there is none.
+func openingYear(years []string) string {
+	if len(years) == 0 {
+		return yearAll
 	}
 
-	return append([]string{currentYear}, years...)
+	return years[0]
 }
 
-func guestbookView(app core.App, c *core.RequestEvent, form pages.GuestbookFormView) (pages.GuestbookView, error) {
-	currentYear := fmt.Sprintf("%d", time.Now().Year())
-	selected := buildFilters(c, currentYear)
-	repo := repository{app: app}
-
-	years, err := yearOptions(app, currentYear)
+func guestbookView(app core.App, c *core.RequestEvent, form pages.GuestbookFormView, more bool) (pages.GuestbookView, error) {
+	years, err := yearOptions(app)
 	if err != nil {
 		return pages.GuestbookView{}, err
 	}
+	selected := buildFilters(c, openingYear(years), time.Now())
+	repo := repository{app: app}
+
 	total, scopeTotal, err := repo.publicCounts(selected)
 	if err != nil {
 		return pages.GuestbookView{}, err
 	}
-	entries, err := repo.publicEntries(selected, selected.Show)
+	offset, limit := selected.window(scopeTotal, more)
+	entries, err := repo.publicEntries(selected, limit, offset)
 	if err != nil {
 		return pages.GuestbookView{}, err
 	}
@@ -107,10 +125,11 @@ func guestbookView(app core.App, c *core.RequestEvent, form pages.GuestbookFormV
 	return pages.GuestbookView{
 		Total:        total,
 		Query:        selected.Query,
-		Shown:        len(entries),
+		From:         selected.From,
+		Offset:       offset,
+		Shown:        offset + len(entries),
 		ScopeTotal:   scopeTotal,
 		SelectedYear: selected.Year,
-		CurrentYear:  currentYear,
 		YearOptions:  years,
 		Entries:      entries,
 		Form:         form,
@@ -118,7 +137,8 @@ func guestbookView(app core.App, c *core.RequestEvent, form pages.GuestbookFormV
 }
 
 func renderGuestbook(app core.App, c *core.RequestEvent, status int, form pages.GuestbookFormView) error {
-	view, err := guestbookView(app, c, form)
+	more := utils.RequestTriggeredBy(c, pages.GuestbookMoreLinkID)
+	view, err := guestbookView(app, c, form, more)
 	if err != nil {
 		return err
 	}
@@ -130,7 +150,9 @@ func renderGuestbook(app core.App, c *core.RequestEvent, status int, form pages.
 	ctx = tmplUtils.DecorateContext(ctx, tmplUtils.CanonicalUrlKey, fullURL)
 
 	var buff bytes.Buffer
-	if utils.IsHtmxRequest(c) && !utils.RequestsMainContentArea(c) {
+	if more {
+		err = pages.GuestbookMoreEntries(view).Render(ctx, &buff)
+	} else if utils.IsHtmxRequest(c) && !utils.RequestsMainContentArea(c) {
 		err = pages.GuestbookBlock(view).Render(ctx, &buff)
 	} else {
 		err = pages.GuestbookPage(view).Render(ctx, &buff)
