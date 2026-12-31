@@ -1,5 +1,35 @@
-import { expect, test } from "@playwright/test";
-import { holdResponse } from "./helpers/text-search";
+import { expect, type Page, test } from "@playwright/test";
+import {
+	expectDebouncedSearch,
+	expectHistoryMatchesEachSearchState,
+	expectLateReplyKeepsRestoredState,
+	expectTypingSurvivesInFlightSwap,
+	holdResponse,
+	type TextSearch,
+} from "./helpers/text-search";
+
+const searchField = (page: Page) =>
+	page.locator("#search").getByRole("searchbox");
+
+const globalTextSearch = (page: Page): TextSearch => ({
+	page,
+	field: searchField(page),
+	param: "q",
+	path: "/search/results",
+});
+
+// The address, heading, title, field and results must all name one search.
+async function expectSearchShown(page: Page, term: string, result: string) {
+	await expect(page).toHaveURL(
+		(url) => url.pathname === "/search" && url.searchParams.get("q") === term,
+	);
+	await expect(page.locator("#search h1")).toHaveText(`Results for "${term}"`);
+	await expect(page).toHaveTitle(`“${term}” · Search - WGA`);
+	await expect(searchField(page)).toHaveValue(term);
+	await expect(page.locator("#global-search-results")).toContainText(result);
+}
+
+const historyLength = (page: Page) => page.evaluate(() => history.length);
 
 test("groups artist and work matches", async ({ page }) => {
 	await page.goto("/search?q=Synthetic");
@@ -75,4 +105,140 @@ test("refining a slow search never shows the superseded results", async ({
 		"No artist matches that.",
 	);
 	await expect(field).toBeFocused();
+});
+
+test("typing keeps the address, heading, title, field and results together", async ({
+	page,
+}) => {
+	await page.goto("/search?q=No+Such+Record");
+	const entries = await historyLength(page);
+	await searchField(page).fill("");
+	await expect(page).toHaveURL(/\/search$/);
+	await expect(page.locator("#search h1")).toHaveText(
+		"Results for ALL RECORDS",
+	);
+	await expectDebouncedSearch(globalTextSearch(page), "Synthetic");
+	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
+	// One entry for clearing the field and one for the nine typed letters.
+	expect(await historyLength(page)).toBe(entries + 2);
+
+	await page.reload();
+	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
+});
+
+test("Back after opening a result restores the typed search", async ({
+	page,
+}) => {
+	await page.goto("/search?q=No+Such+Record");
+	await searchField(page).fill("Synthetic");
+	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
+
+	await page
+		.getByRole("link", { name: /^SYNTHETIC ARTIST 01/ })
+		.first()
+		.click();
+	await expect(page).toHaveURL(/\/artists\/synthetic-artist-01/);
+	await page.goBack();
+	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
+
+	await page.goBack();
+	await expectSearchShown(page, "No Such Record", "No artist matches that.");
+});
+
+test("Enter searches in place and adds no entry for the search on show", async ({
+	page,
+}) => {
+	await page.goto("/search");
+	const entries = await historyLength(page);
+	const field = searchField(page);
+	await field.fill("Synthetic");
+	await field.press("Enter");
+	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
+	await expect(field).toBeFocused();
+	expect(await historyLength(page)).toBe(entries + 1);
+
+	const repeated = page.waitForResponse("**/search/results?q=Synthetic");
+	await field.press("Enter");
+	await repeated;
+	await page.waitForTimeout(500);
+	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
+	await expect(field).toBeFocused();
+	expect(await historyLength(page)).toBe(entries + 1);
+});
+
+test("global search keeps characters typed while a search is in flight", async ({
+	page,
+}) => {
+	await page.goto("/search");
+	await expectTypingSurvivesInFlightSwap(globalTextSearch(page), "zz", "zq");
+	await expectSearchShown(page, "zzzq", "No artist matches that.");
+});
+
+test("global search history restores each earlier query", async ({ page }) => {
+	await page.goto("/search");
+	await expectHistoryMatchesEachSearchState(globalTextSearch(page), "zz", "zq");
+});
+
+test("a late search reply leaves the page reached with Back alone", async ({
+	page,
+}) => {
+	await page.goto("/search?q=No+Such+Record");
+	await expectLateReplyKeepsRestoredState(
+		globalTextSearch(page),
+		"Synthetic",
+		"zzzq",
+	);
+	await expectSearchShown(page, "No Such Record", "No artist matches that.");
+});
+
+test("a late search reply leaves a page that Back has to fetch alone", async ({
+	page,
+}) => {
+	await page.goto("/search?q=No+Such+Record");
+	const search = globalTextSearch(page);
+	await search.field.fill("Synthetic");
+	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
+	await page.evaluate(() => sessionStorage.removeItem("htmx-history-cache"));
+
+	const late = await holdResponse(
+		page,
+		(url) => url.searchParams.get("q") === "zzzq",
+	);
+	const restored = await holdResponse(
+		page,
+		(url) => url.searchParams.get("q") === "No Such Record",
+	);
+	await search.field.fill("zzzq");
+	const superseded = await late.request;
+	await page.goBack();
+	await restored.request;
+	// The late reply would arrive while the search page is still on show.
+	late.release();
+	await expect
+		.poll(() => superseded.failure()?.errorText)
+		.toBe("net::ERR_ABORTED");
+	restored.release();
+	await expectSearchShown(page, "No Such Record", "No artist matches that.");
+});
+
+test("a late search reply leaves the next page alone", async ({ page }) => {
+	await page.goto("/search?q=No+Such+Record");
+	const late = await holdResponse(
+		page,
+		(url) => url.searchParams.get("q") === "zzzq",
+	);
+	await searchField(page).fill("zzzq");
+	const superseded = await late.request;
+	await page
+		.getByRole("navigation")
+		.getByRole("link", { name: "ARTISTS", exact: true })
+		.first()
+		.click();
+	await expect(page).toHaveURL(/\/artists$/);
+	late.release();
+	await expect
+		.poll(() => superseded.failure()?.errorText)
+		.toBe("net::ERR_ABORTED");
+	await expect(page).toHaveURL(/\/artists$/);
+	await expect(page).toHaveTitle("Artists - WGA");
 });

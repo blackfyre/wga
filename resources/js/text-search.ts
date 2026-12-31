@@ -31,6 +31,8 @@
 //   in that gap also waits: issued from a form about to be replaced, it would
 //   have no block left to render into. Fields edited in the gap are carried
 //   into the form that replaces the edited one, which then searches again.
+// - Leaving the page, or going back or forward, aborts the block's request. HTMX
+//   would otherwise put a late response's address over the page now on show.
 //
 // Listeners are document-level and bound once, so they survive every swap.
 
@@ -112,6 +114,17 @@ type HtmxDetail = {
 	shouldSwap?: boolean;
 	triggeringEvent?: Event;
 	issueRequest?: (skipConfirmation?: boolean) => void;
+};
+
+// Aborts the request in flight in a sync scope that contains a search form. An
+// itinerary form in the block posts outside the scope and is not affected.
+const abortSearchScope = (scope: Element): void => {
+	if (scope.querySelector(FIELD_SELECTOR)) {
+		// HTMX reads detail.elt, so detail must not be null.
+		scope.dispatchEvent(
+			new CustomEvent("htmx:abort", { bubbles: true, detail: {} }),
+		);
+	}
 };
 
 const detailOf = (event: Event): HtmxDetail =>
@@ -230,6 +243,21 @@ export const initTextSearch = (): void => {
 		) {
 			const edits = lateEdits.get(hold.requester) ?? new Set();
 			lateEdits.set(hold.requester, edits.add(field));
+		}
+	});
+
+	// HTMX announces each element before it removes it. When a block is replaced
+	// by its own request, that request is complete and the abort does nothing.
+	document.addEventListener("htmx:beforeCleanupElement", (event) => {
+		const removed = event.target;
+		if (removed instanceof Element && removed.hasAttribute("hx-sync")) {
+			abortSearchScope(removed);
+		}
+	});
+	// A page that is not in the history cache stays on show until it is fetched.
+	document.addEventListener("htmx:historyCacheMiss", () => {
+		for (const scope of document.querySelectorAll("[hx-sync]")) {
+			abortSearchScope(scope);
 		}
 	});
 
