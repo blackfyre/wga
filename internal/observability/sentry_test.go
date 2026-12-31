@@ -3,7 +3,9 @@ package observability
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -18,6 +20,8 @@ import (
 	"github.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/pocketbase/tests"
 	"github.com/pocketbase/pocketbase/tools/router"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 )
 
 func TestConfigure(t *testing.T) {
@@ -556,4 +560,88 @@ func TestMonitorRegisterCapturesServerErrors(t *testing.T) {
 	}
 
 	scenario.Test(t)
+}
+
+// TestRequestTelemetryUsesRoutePattern covers the routes whose address carries
+// a private value: neither the Sentry context nor the span may contain it.
+func TestRequestTelemetryUsesRoutePattern(t *testing.T) {
+	const secret = "private-link-token"
+	for target, pattern := range map[string]string{
+		"/postcard?token=" + secret:                                "GET /postcard",
+		"/itineraries/" + secret + "?stop=2":                       "GET /itineraries/{token}",
+		"/itineraries/draft/from-board?board=" + secret:            "GET /itineraries/draft/from-board",
+		"/api/files/c/r/f.jpg?token=" + secret:                     "GET /api/files/{collection}/{recordId}/{filename}",
+		"/api/backups/" + secret + ".zip?token=" + secret:          "GET /api/backups/{key}",
+		"/api/oauth2-redirect?code=" + secret + "&state=" + secret: "GET /api/oauth2-redirect",
+		"/later-feature/" + secret:                                 "GET /later-feature/{key}",
+	} {
+		t.Run(pattern, func(t *testing.T) {
+			event := monitorRequestEvent(t, target)
+			event.Request.Pattern = pattern
+			event.Request.Header.Set("Referer", "https://wga.example/itineraries/"+secret)
+			event.Request.RemoteAddr = "203.0.113.7:4711"
+			event.Request.Method = secret
+			event.Request.Header.Set("Traceparent", "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")
+			event.Request.Header.Set("Tracestate", "visitor=203.0.113.7")
+			cause := fmt.Errorf("load %s from %s", target, event.Request.RemoteAddr)
+
+			recorder := tracetest.NewSpanRecorder()
+			provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+			var sent *sentry.Event
+			client, err := sentry.NewClient(sentry.ClientOptions{
+				Dsn: "https://public@example.invalid/1",
+				BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+					sent = sanitiseServerEvent(event, hint)
+					return nil
+				},
+			})
+			if err != nil {
+				t.Fatalf("create Sentry client: %v", err)
+			}
+			hub := sentry.NewHub(client, sentry.NewScope())
+			var logged requestFailure
+			monitor := Monitor{enabled: true,
+				logFailure: func(failure requestFailure) { logged = failure },
+				captureFailure: func(err error, failure requestFailure) {
+					hub.WithScope(func(scope *sentry.Scope) {
+						applyFailureScope(scope, failure)
+						hub.CaptureException(err)
+					})
+				},
+			}
+			fail := func() error {
+				return router.NewInternalServerError(cause.Error(), cause)
+			}
+			status := func() int { return http.StatusInternalServerError }
+			tracer := newTracer(provider, nil, nil)
+			_ = tracer.intercept(event, func() error { return monitor.intercept(event, fail, status) }, status)
+
+			if sent == nil || len(recorder.Ended()) != 1 {
+				t.Fatalf("Sentry event = %v, spans = %d; want one of each", sent, len(recorder.Ended()))
+			}
+			encoded, err := json.Marshal(sent)
+			if err != nil {
+				t.Fatalf("encode Sentry event: %v", err)
+			}
+			span := recorder.Ended()[0]
+			if got := span.Parent().TraceID().String(); got != "4bf92f3577b34da6a3ce929d0e0e4736" {
+				t.Errorf("parent trace = %s, want the propagated trace", got)
+			}
+			logged.cause = nil
+			for sink, text := range map[string]string{
+				"Sentry": string(encoded),
+				"span":   fmt.Sprint(span.Name(), span.Attributes(), span.Events(), span.Status(), span.SpanContext().TraceState(), span.Parent().TraceState()),
+				"log":    fmt.Sprintf("%+v", logged),
+			} {
+				if !strings.Contains(text, strings.TrimPrefix(pattern, "GET ")) {
+					t.Errorf("%s lacks the route pattern: %s", sink, text)
+				}
+				for _, forbidden := range []string{secret, "203.0.113.7", "wga.example"} {
+					if strings.Contains(text, forbidden) {
+						t.Errorf("%s contains %q: %s", sink, forbidden, text)
+					}
+				}
+			}
+		})
+	}
 }
