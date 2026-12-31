@@ -41,10 +41,12 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
 
-    // {
-    //   name: 'firefox',
-    //   use: { ...devices['Desktop Firefox'] },
-    // },
+    {
+      // Only the browser-history checks depend on Firefox's loading order.
+      name: "firefox",
+      testMatch: "history-restore.spec.ts",
+      use: { ...devices["Desktop Firefox"] },
+    },
 
     // {
     //   name: 'webkit',

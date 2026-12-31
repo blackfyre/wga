@@ -13,6 +13,9 @@ func htmxDefaults() string {
 		"globalViewTransitions": true,
 		"selfRequestsOnly":      true,
 		"allowScriptTags":       false,
+		// Handlers answer HX-Request with a fragment, but Back needs the whole
+		// page when HTMX no longer has it cached.
+		"historyRestoreAsHxRequest": false,
 	}
 
 	bytes, _ := json.Marshal(settings)
