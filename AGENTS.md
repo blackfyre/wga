@@ -101,7 +101,7 @@ Hard budget: at most two subagent calls for one task, including the final review
 
 - In Go `templ` + HTMX projects, frontend behavior commonly spans the handler, `.templ` component, returned fragment, swap target, CSS, and small vanilla-JS behavior. Treat that as one coherent implementation boundary owned by the primary agent.
 - Do not create or summon a frontend subagent merely because `.templ`, HTML, CSS, or JavaScript is involved.
-- For user-facing UI work, load `frontend-design` when visual/interaction/accessibility behavior changes and `htmx` when HTMX request/fragment/swap behavior changes. Skill loading is on-demand context and does not count against the two-subagent budget.
+- For user-facing UI work, load `frontend-design` when visual/interaction/accessibility behavior changes and `htmx` when HTMX request/fragment/swap behavior changes. Skill loading is on-demand context and does not count against the two-subagent budget. The approved Claude Design project (`docs/design-sync.md`) and the OpenSpec specifications outrank `frontend-design`: never "correct" approved design, such as its all-caps labels, hairline rules, middle dots or arrows, because the skill advises against it.
 - Prefer reusable templ fragment components that can be composed into full pages rather than duplicated full-page and HTMX markup.
 - Treat the HTMX interaction as an HTTP/rendering contract: initiating element -> request -> Go handler -> templ component -> response -> target/swap -> resulting DOM/state.
 - Vanilla JavaScript attached to swappable markup must survive repeated HTMX swaps; prefer native HTML, HTMX behavior, delegated listeners, or idempotent lifecycle initialization.
