@@ -16,6 +16,7 @@ Review one WGA change. Assume that it may be wrong although the checks pass. Do 
 - Check each claim in the description and the comments against the code.
 - For a changed HTMX interaction, read `.agents/skills/htmx/SKILL.md`. For changed user interface, read `.agents/skills/web-design-guidelines/SKILL.md`; WebFetch is only for the guideline URL it names.
 - Look for: missed requirements and callers; wrong counts, limits, order and empty states; state, transaction and side-effect order; migrations and stored data; attributes and state that survive or break on a swap; personal data in logs; tests that would pass without the change.
+- A change to visible text or pictures must not show invented evidence (numbers, reviews, quotations, customer names or logos, or dashboard values without a source), nor a generated picture presented as a real photo or screenshot.
 
 A finding needs a concrete input or state that gives a wrong result. Before you report it, try to disprove it in the code. Leave out style, preference and anything the change neither introduced nor made worse; name a serious older defect in one line under `pre_existing`.
 
