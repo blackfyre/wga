@@ -65,7 +65,6 @@
       "picomatch": "2.3.2"
     },
     "braces": "3.0.3",
-    "dompurify": "3.5.1",
     "micromatch": {
       ".": "4.0.8",
       "picomatch": "2.3.2"
