@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
-	"slices"
 
 	"github.com/blackfyre/wga/internal/artworks"
 	"github.com/blackfyre/wga/internal/constants"
@@ -38,11 +37,12 @@ func Resolve(app core.App, legacyPath string) (string, error) {
 		return "", ErrNotFound
 	}
 
-	artist, err := repositories.NewArtistRecordRepository(app).FindPublishedArtist(identifiers[1])
-	if err != nil {
-		return "", lookupError("artist", err)
-	}
+	artists := repositories.NewArtistRecordRepository(app)
 	if identifiers[2] == "" {
+		artist, err := artists.FindPublishedArtist(identifiers[1])
+		if err != nil {
+			return "", lookupError("artist", err)
+		}
 		return "/artists/" + utils.GenerateArtistSlug(artist), nil
 	}
 
@@ -53,8 +53,9 @@ func Resolve(app core.App, legacyPath string) (string, error) {
 	if err != nil {
 		return "", lookupError("artwork", err)
 	}
-	if !slices.Contains(artworks.AuthorIDs(artwork), artist.Id) {
-		return "", ErrNotFound
+	artist, err := artists.FindPublishedAuthor(artwork, identifiers[1])
+	if err != nil {
+		return "", lookupError("artwork author", err)
 	}
 
 	return artworks.RecordPath(artist, artwork), nil

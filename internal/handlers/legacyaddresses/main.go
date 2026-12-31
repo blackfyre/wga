@@ -45,10 +45,11 @@ func redirect(app *pocketbase.PocketBase, event *core.RequestEvent, legacyPath s
 
 // framePath returns the old pathname in a frame address such as
 // /frames-e.html?/html/a/aachen/adonis.html. Sharing services append their own
-// parameters after "&", which no old pathname contains.
+// parameters after "&" and may close the bare pathname with "=". No old pathname
+// contains either character.
 func framePath(rawQuery string) string {
 	value, _, _ := strings.Cut(rawQuery, "&")
-	path, err := url.PathUnescape(value)
+	path, err := url.PathUnescape(strings.TrimSuffix(value, "="))
 	if err != nil {
 		return ""
 	}

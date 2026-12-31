@@ -16,7 +16,11 @@ The migration shares the bootstrap timestamp and sorts before the seed migration
 
 ### Lookup is exact
 
-The decoded pathname must equal a stored one. Letter case is significant and no similar address is tried. In the `frames-e.html?` form, text after the first `&` is ignored, because sharing services append their own parameters and no old pathname contains `&`.
+The decoded pathname must equal a stored one. Letter case is significant and no similar address is tried. In the `frames-e.html?` form, text after the first `&` and one closing `=` are ignored, because sharing services append their own parameters and may rewrite the bare pathname as a parameter name. No old pathname contains either character.
+
+### An artwork is found by its own identifier
+
+An artwork identifier belongs to one work, so the artist part of an address only selects the page when that artist is an author of the work. Any other artist part leads to the first published author in attribution order, the order the application uses elsewhere. WGA does not keep past attributions, so it cannot tell a former artist from one who never had the work; both redirect. The answer does not depend on whether that artist exists or is published, so it reveals nothing about hidden artists.
 
 ## Risks
 

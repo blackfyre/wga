@@ -439,10 +439,18 @@ func TestArtworkRouteRejectsUnpublishedArtist(t *testing.T) {
 	saveRecordRecord(t, app, constants.CollectionArtists, "hiddenartist001", map[string]any{
 		"name": "Hidden Artist", "slug": "hidden-artist", "published": false,
 	})
+	saveRecordRecord(t, app, constants.CollectionArtworks, "hiddenauthor001", map[string]any{
+		"title": "Visible Work", "author": []string{"hiddenartist001"}, "published": true,
+	})
 
-	recorder := request("/artists/hidden-artist-hiddenartist001/a-painting-workone00000001")
-	if recorder.Code != http.StatusNotFound {
-		t.Fatalf("status = %d, want 404 (unpublished artist)", recorder.Code)
+	for _, target := range []string{
+		"/artists/hidden-artist-hiddenartist001/visible-work-hiddenauthor001",
+		"/artists/synthetic-artist-artistone000001/visible-work-hiddenauthor001",
+	} {
+		recorder := request(target)
+		if recorder.Code != http.StatusNotFound || recorder.Header().Get("Location") != "" {
+			t.Errorf("%s = %d to %q, want 404 (no published author)", target, recorder.Code, recorder.Header().Get("Location"))
+		}
 	}
 }
 
@@ -458,18 +466,45 @@ func TestArtworkRouteRejectsUnpublishedArtwork(t *testing.T) {
 	}
 }
 
-func TestArtworkRouteRejectsMismatchedArtist(t *testing.T) {
+// TestArtworkRouteRedirectsFromAnotherArtist covers a work that was given to
+// another artist: its address under the former artist leads to its current
+// page, whether that artist is still published, hidden or gone.
+func TestArtworkRouteRedirectsFromAnotherArtist(t *testing.T) {
 	app, request := newArtworkRouteApp(t)
 	saveRecordRecord(t, app, constants.CollectionArtists, "artisttwo000001", map[string]any{
 		"name": "Other Artist", "slug": "other-artist", "published": true,
 	})
+	saveRecordRecord(t, app, constants.CollectionArtists, "hiddenartist001", map[string]any{
+		"name": "Hidden Artist", "slug": "hidden-artist", "published": false,
+	})
 	saveRecordRecord(t, app, constants.CollectionArtworks, "otherwork000001", map[string]any{
-		"title": "Other Work", "author": []string{"artisttwo000001"}, "published": true,
+		"title": "Other Work", "author": []string{"hiddenartist001", "artisttwo000001"}, "published": true,
+	})
+	saveRecordRecord(t, app, constants.CollectionArtworks, "hiddenwork00001", map[string]any{
+		"title": "Hidden Work", "author": []string{"artisttwo000001"}, "published": false,
 	})
 
-	recorder := request("/artists/synthetic-artist-artistone000001/other-work-otherwork000001")
-	if recorder.Code != http.StatusNotFound {
-		t.Fatalf("status = %d, want 404 (mismatched artist)", recorder.Code)
+	canonical := "/artists/other-artist-artisttwo000001/other-work-otherwork000001"
+	for target, want := range map[string]string{
+		"/artists/synthetic-artist-artistone000001/other-work-otherwork000001":                  canonical,
+		"/artists/synthetic-artist-artistone000001/former-title-otherwork000001":                canonical,
+		"/artists/hidden-artist-hiddenartist001/other-work-otherwork000001":                     canonical,
+		"/artists/gone-artistgone00001/other-work-otherwork000001":                              canonical,
+		"/artists/synthetic-artist-artistone000001/other-work-otherwork000001?basis=collection": canonical + "?basis=collection",
+		"/artists/synthetic-artist-artistone000001/hidden-work-hiddenwork00001":                 "",
+		"/artists/synthetic-artist-artistone000001/unknown-workunknown0001":                     "",
+	} {
+		wantStatus := http.StatusMovedPermanently
+		if want == "" {
+			wantStatus = http.StatusNotFound
+		}
+		recorder := request(target)
+		if recorder.Code != wantStatus || recorder.Header().Get("Location") != want {
+			t.Errorf("%s = %d to %q, want %d to %q", target, recorder.Code, recorder.Header().Get("Location"), wantStatus, want)
+		}
+	}
+	if recorder := request(canonical); recorder.Code != http.StatusOK {
+		t.Errorf("current address = %d, want 200", recorder.Code)
 	}
 }
 

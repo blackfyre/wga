@@ -131,7 +131,7 @@ func TestArtworkDetailCancellationStopsProjection(t *testing.T) {
 	if _, ok := utils.ServerFailureFrom(event); ok {
 		t.Fatal("artwork cancellation recorded a server fault")
 	}
-	want := []string{"artwork.detail.artist_lookup", "artwork.detail.artwork_lookup", "artwork.detail.projection"}
+	want := []string{"artwork.detail.artwork_lookup", "artwork.detail.artist_lookup", "artwork.detail.projection"}
 	if !reflect.DeepEqual(stages, want) {
 		t.Fatalf("started stages = %v, want %v", stages, want)
 	}

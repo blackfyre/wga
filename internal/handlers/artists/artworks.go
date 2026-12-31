@@ -64,19 +64,6 @@ func processArtworkWithCheckpoint(c *core.RequestEvent, app *pocketbase.PocketBa
 	artistSlugParts := strings.Split(artistSlug, "-")
 	artistId := artistSlugParts[len(artistSlugParts)-1]
 
-	if err := checkpoint(c.Request.Context(), "artwork.detail.artist_lookup"); err != nil {
-		return artworkCancellationError(c, err)
-	}
-	artist, err := repositories.NewArtistRecordRepository(app).FindPublishedArtist(artistId)
-
-	// If the artist is not found or unpublished, return an indistinguishable 404.
-	if err != nil {
-		if !errors.Is(err, sql.ErrNoRows) {
-			app.Logger().Error("Artist not found: ", artistSlug, err)
-		}
-		return utils.NotFoundError(c)
-	}
-
 	// Split the slug on the last dash and use the last part as the artwork id
 	artworkSlugParts := strings.Split(artworkSlug, "-")
 	artworkId := artworkSlugParts[len(artworkSlugParts)-1]
@@ -94,14 +81,18 @@ func processArtworkWithCheckpoint(c *core.RequestEvent, app *pocketbase.PocketBa
 		return utils.NotFoundError(c)
 	}
 
-	belongsToArtist := false
-	for _, authorID := range artworks.AuthorIDs(aw) {
-		if authorID == artistId {
-			belongsToArtist = true
-			break
-		}
+	// An artist who is not an author of the work, such as a former
+	// attribution, resolves to a current author, and the comparison with the
+	// canonical address below redirects there.
+	if err := checkpoint(c.Request.Context(), "artwork.detail.artist_lookup"); err != nil {
+		return artworkCancellationError(c, err)
 	}
-	if !belongsToArtist {
+	artist, err := repositories.NewArtistRecordRepository(app).FindPublishedAuthor(aw, artistId)
+
+	if err != nil {
+		if !errors.Is(err, sql.ErrNoRows) {
+			app.Logger().Error("Artist not found: ", artistSlug, err)
+		}
 		return utils.NotFoundError(c)
 	}
 

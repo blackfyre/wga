@@ -7,8 +7,9 @@
 
 ## 2. Redirects
 
-- [x] 2.1 Resolve an old pathname to the canonical address of a published record. Verify with `go test ./internal/legacyaddresses`.
+- [x] 2.1 Resolve an old pathname to the canonical address of a published record. Verify with `go test ./internal/handlers/legacyaddresses`.
 - [x] 2.2 Serve the path form and the `frames-e.html?` form with 301 or 404. Verify with `go test ./internal/handlers/legacyaddresses`.
+- [x] 2.3 Redirect an artwork address under another artist to the current page. Verify with `go test ./internal/handlers/artists`.
 
 ## 3. Verification
 

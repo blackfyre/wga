@@ -12,60 +12,64 @@ import (
 )
 
 const (
-	artistID       = "artistone000001"
-	hiddenArtistID = "artisthidden001"
-	workID         = "workone00000001"
-	hiddenWorkID   = "workhidden00001"
-	artistAddress  = "/artists/jan-steen-" + artistID
-	workAddress    = artistAddress + "/current-title-" + workID
+	artistID           = "artistone000001"
+	hiddenArtistID     = "artisthidden001"
+	workID             = "workone00000001"
+	hiddenWorkID       = "workhidden00001"
+	hiddenAuthorWorkID = "workhidden00002"
+	artistAddress      = "/artists/jan-steen-" + artistID
+	workAddress        = artistAddress + "/current-title-" + workID
 )
 
 func TestOldAddressesRedirectOnlyToPublishedRecords(t *testing.T) {
 	request := newLegacyAddressApp(t, map[string]string{
-		"/html/s/steen/work.html":       "/artists/former-name-" + artistID + "/former-title-" + workID,
-		"/html/s/steen/index.html":      artistAddress,
-		"/bio/s/steen/biograph.html":    artistAddress,
-		"/htmlf/steen/biograph.html":    artistAddress,
-		"/html/s/steen/untitled.html":   artistAddress + "/-" + workID,
-		"/html/s/steen/hidden.html":     artistAddress + "/hidden-" + hiddenWorkID,
-		"/html/s/steen/missing.html":    artistAddress + "/missing-workmissing0001",
-		"/html/h/hidden/index.html":     "/artists/hidden-" + hiddenArtistID,
-		"/html/s/steen/other.html":      "/artists/other-artistother0001/current-title-" + workID,
-		"/html/x/absolute.html":         "https://example.com" + artistAddress,
-		"/html/x/protocol.html":         "//example.com" + artistAddress,
-		"/html/x/traversal.html":        artistAddress + "/../" + workID,
-		"/tours/gothic/title.html":      "/tours/gothic/1",
-		"/html/x/tour-destination.html": "/tours/gothic/1",
+		"/html/s/steen/work.html":          "/artists/former-name-" + artistID + "/former-title-" + workID,
+		"/html/s/steen/index.html":         artistAddress,
+		"/bio/s/steen/biograph.html":       artistAddress,
+		"/htmlf/steen/biograph.html":       artistAddress,
+		"/html/s/steen/untitled.html":      artistAddress + "/-" + workID,
+		"/html/s/steen/hidden.html":        artistAddress + "/hidden-" + hiddenWorkID,
+		"/html/s/steen/missing.html":       artistAddress + "/missing-workmissing0001",
+		"/html/h/hidden/index.html":        "/artists/hidden-" + hiddenArtistID,
+		"/html/s/steen/other.html":         "/artists/other-artistother0001/current-title-" + workID,
+		"/html/s/steen/hidden-author.html": artistAddress + "/title-" + hiddenAuthorWorkID,
+		"/html/x/absolute.html":            "https://example.com" + artistAddress,
+		"/html/x/protocol.html":            "//example.com" + artistAddress,
+		"/html/x/traversal.html":           artistAddress + "/../" + workID,
+		"/tours/gothic/title.html":         "/tours/gothic/1",
+		"/html/x/tour-destination.html":    "/tours/gothic/1",
 	})
 
 	for target, want := range map[string]string{
-		"/html/s/steen/work.html":                                  workAddress,
-		"/html/s/steen/work.html?utm_source=x":                     workAddress,
-		"/html/s/steen/untitled.html":                              workAddress,
-		"/html/s/steen/index.html":                                 artistAddress,
-		"/bio/s/steen/biograph.html":                               artistAddress,
-		"/htmlf/steen/biograph.html":                               artistAddress,
-		"/frames-e.html?/html/s/steen/work.html":                   workAddress,
-		"/frames-e.html?%2Fhtml%2Fs%2Fsteen%2Fwork.html":           workAddress,
-		"/frames-e.html?/html/s/steen/work.html&fbclid=abc":        workAddress,
-		"/frames-e.html?/bio/s/steen/biograph.html":                artistAddress,
-		"/html/s/steen/hidden.html":                                "",
-		"/html/s/steen/missing.html":                               "",
-		"/html/h/hidden/index.html":                                "",
-		"/html/s/steen/other.html":                                 "",
-		"/html/x/absolute.html":                                    "",
-		"/html/x/protocol.html":                                    "",
-		"/html/x/traversal.html":                                   "",
-		"/html/x/tour-destination.html":                            "",
-		"/html/s/steen/Work.html":                                  "",
-		"/html/s/steen/unknown.html":                               "",
-		"/html/":                                                   "",
-		"/frames-e.html":                                           "",
-		"/frames-e.html?%zz":                                       "",
-		"/frames-e.html?https://example.com/":                      "",
-		"/frames-e.html?//example.com/html/s/steen/work.html":      "",
-		"/frames-e.html?page=/html/s/steen/work.html":              "",
-		"/frames-e.html?https://www.wga.hu/html/s/steen/work.html": "",
+		"/html/s/steen/work.html":                                      workAddress,
+		"/html/s/steen/work.html?utm_source=x":                         workAddress,
+		"/html/s/steen/untitled.html":                                  workAddress,
+		"/html/s/steen/index.html":                                     artistAddress,
+		"/bio/s/steen/biograph.html":                                   artistAddress,
+		"/htmlf/steen/biograph.html":                                   artistAddress,
+		"/frames-e.html?/html/s/steen/work.html":                       workAddress,
+		"/frames-e.html?%2Fhtml%2Fs%2Fsteen%2Fwork.html":               workAddress,
+		"/frames-e.html?/html/s/steen/work.html&fbclid=abc":            workAddress,
+		"/frames-e.html?%2Fhtml%2Fs%2Fsteen%2Fwork.html=&utm_source=x": workAddress,
+		"/frames-e.html?/bio/s/steen/biograph.html":                    artistAddress,
+		"/html/s/steen/hidden.html":                                    "",
+		"/html/s/steen/missing.html":                                   "",
+		"/html/h/hidden/index.html":                                    "",
+		"/html/s/steen/other.html":                                     workAddress,
+		"/html/s/steen/hidden-author.html":                             "",
+		"/html/x/absolute.html":                                        "",
+		"/html/x/protocol.html":                                        "",
+		"/html/x/traversal.html":                                       "",
+		"/html/x/tour-destination.html":                                "",
+		"/html/s/steen/Work.html":                                      "",
+		"/html/s/steen/unknown.html":                                   "",
+		"/html/":                                                       "",
+		"/frames-e.html":                                               "",
+		"/frames-e.html?%zz":                                           "",
+		"/frames-e.html?https://example.com/":                          "",
+		"/frames-e.html?//example.com/html/s/steen/work.html":          "",
+		"/frames-e.html?page=/html/s/steen/work.html":                  "",
+		"/frames-e.html?https://www.wga.hu/html/s/steen/work.html":     "",
 	} {
 		t.Run(target, func(t *testing.T) {
 			recorder := request(target)
@@ -116,6 +120,9 @@ func newLegacyAddressApp(t *testing.T, mappings map[string]string) func(string) 
 	})
 	saveRecord(t, app, constants.CollectionArtworks, map[string]any{
 		"id": hiddenWorkID, "title": "Hidden", "author": []string{artistID}, "primary_author": artistID, "published": false,
+	})
+	saveRecord(t, app, constants.CollectionArtworks, map[string]any{
+		"id": hiddenAuthorWorkID, "title": "Title", "author": []string{hiddenArtistID}, "primary_author": hiddenArtistID, "published": true,
 	})
 	for legacyPath, destination := range mappings {
 		saveRecord(t, app, constants.CollectionURLMappings, map[string]any{"legacy_path": legacyPath, "destination_url": destination})

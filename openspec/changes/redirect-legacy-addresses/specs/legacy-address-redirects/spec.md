@@ -43,9 +43,38 @@ The system SHALL answer a request for a mapped old address under `/html/`, `/htm
 - **WHEN** the stored destination contains a former title but its identifiers match a published artwork
 - **THEN** the single redirect goes to the current canonical address
 
+#### Scenario: Frame address rewritten by a sharing service
+
+- **WHEN** a visitor requests `/frames-e.html?%2Fhtml%2Fv%2Fvermeer%2F02a%2F07stree.html=&utm_source=x` for the same mapping
+- **THEN** the response is a 301 to the same canonical address
+
+### Requirement: Redirect an artwork address under a former artist
+
+The system SHALL answer a request for a published artwork under an artist it is not attributed to with one permanent redirect to the artwork's canonical address under its first published author. The system SHALL answer 404 when the artwork is unknown, is not published or has no published author.
+
+#### Scenario: Work given to another artist
+
+- **WHEN** a visitor requests the address of a published artwork under its former artist
+- **THEN** the response is a 301 to the artwork's canonical address under its current artist
+
+#### Scenario: Former artist is no longer published
+
+- **WHEN** the former artist in the address is unpublished or no longer exists
+- **THEN** the response is the same 301
+
+#### Scenario: Address of a co-author
+
+- **WHEN** a visitor requests the canonical address of a published artwork under one of its published co-authors
+- **THEN** the page is served without a redirect
+
+#### Scenario: Unknown or unpublished work
+
+- **WHEN** a visitor requests an unknown or unpublished artwork under any artist
+- **THEN** the response is 404
+
 ### Requirement: Never guess an old address
 
-The system SHALL answer 404 when an old address has no exact mapping, when its destination does not identify a published record, or when the artwork does not belong to the artist in the destination. The system SHALL NOT redirect to a location taken from the request or outside the application.
+The system SHALL answer 404 when an old address has no exact mapping, when its destination does not identify a published record, or when the artwork has no published author. The system SHALL NOT redirect to a location taken from the request or outside the application.
 
 #### Scenario: Unknown old address
 
@@ -54,7 +83,7 @@ The system SHALL answer 404 when an old address has no exact mapping, when its d
 
 #### Scenario: Unpublished record
 
-- **WHEN** a mapped artwork or its artist is not published
+- **WHEN** a mapped artist or artwork is not published, or a mapped artwork has no published author
 - **THEN** the response is 404
 
 #### Scenario: Destination outside the application
