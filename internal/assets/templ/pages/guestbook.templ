@@ -46,14 +46,14 @@ templ GuestbookPage(v GuestbookView) {
 }
 
 templ GuestbookBlock(v GuestbookView) {
-	<section id="guestbook" class="container mx-auto px-4 pb-20 pt-10 md:px-0 wga-enter">
+	<section id="guestbook" hx-sync="this:replace" class="container mx-auto px-4 pb-20 pt-10 md:px-0 wga-enter">
 		@components.PageHead("10 — GUESTBOOK", "Guestbook", "Notes from people who have spent time with the collection. "+strconv.Itoa(v.Total)+" entries in the archive.")
 		<div class="flex flex-col-reverse gap-10 md:flex-row md:items-start md:gap-14">
 			<aside class="w-full shrink-0 border-t border-wga-ink/15 pt-5 md:order-2 md:w-[320px]">
 				@GuestbookEntryForm(v.Form)
 			</aside>
 			<div class="min-w-0 flex-1 md:order-1">
-				<form id={ GuestbookSearchFormID } hx-get="/guestbook" hx-target="#guestbook" hx-select="#guestbook" hx-swap="outerHTML" hx-sync="this:replace" hx-trigger="change[!target.hasAttribute('data-text-search')], input[target.hasAttribute('data-text-search')] changed delay:500ms" class="mb-6">
+				<form id={ GuestbookSearchFormID } hx-get="/guestbook" hx-target="#guestbook" hx-select="#guestbook" hx-swap="outerHTML" hx-trigger="submit, change[!target.hasAttribute('data-text-search')], input[target.hasAttribute('data-text-search')] changed delay:500ms" class="mb-6">
 					<div class="flex items-center gap-3.5 pb-4.5">
 						<label class="min-w-0 flex-1"><span class="sr-only">Search entries</span><input type="search" id="guestbook-query" hx-preserve?={ v.PreserveQuery } data-text-search name="q" value={ v.Query } placeholder="Search entries by name, place or text" class="w-full border-0 border-b border-wga-ink bg-transparent px-0 py-2 text-sm"/></label>
 						<p class="whitespace-nowrap font-mono text-(length:--t-11) text-wga-ink/60" aria-live="polite">{ strconv.Itoa(v.ScopeTotal) } FOUND</p>
@@ -101,7 +101,7 @@ templ GuestbookEntryForm(v GuestbookFormView) {
 			<p class="text-(length:--t-15) leading-relaxed text-wga-ink/70">An editor will review it before it appears in the archive.</p>
 		</div>
 	} else {
-		<form id="guestbook-entry-form" action="/guestbook/add" method="post" hx-post="/guestbook/add" hx-target="#guestbook" hx-select="#guestbook" hx-swap="outerHTML" hx-disabled-elt="input,button,textarea">
+		<form id="guestbook-entry-form" action="/guestbook/add" method="post" hx-post="/guestbook/add" hx-target="#guestbook" hx-select="#guestbook" hx-swap="outerHTML" hx-sync="unset" hx-disabled-elt="input,button,textarea">
 			<p class="mb-5 font-mono text-(length:--t-11) tracking-[1.5px] text-wga-ink/60">LEAVE A NOTE</p>
 			if v.FormError != "" {
 				<p class="mb-5 border border-wga-error p-3 text-sm text-wga-error" role="alert">{ v.FormError }</p>
@@ -151,6 +151,7 @@ templ GuestbookEntries(entries dto.GuestbookEntries) {
 
 templ GuestbookYearLink(v GuestbookView, value string, label string) {
 	<a
+		id={ "guestbook-year-" + value }
 		href={ templ.URL(guestbookURL(v, value, 0)) }
 		hx-get={ guestbookURL(v, value, 0) }
 		hx-target="#guestbook"

@@ -25,6 +25,7 @@ func TestDualEmbeddedLinkRoutesToOppositePane(t *testing.T) {
 		`hx-target="#dual-right"`,
 		`hx-select="#dual-right"`,
 		`hx-swap="outerHTML"`,
+		`hx-sync="#dual-right:replace"`,
 		`title="Hals"`,
 		`<p>See <a `,
 		`>Frans <em>Hals</em></a> too.</p>`,

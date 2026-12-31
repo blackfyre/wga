@@ -132,8 +132,8 @@ func TestGenerateSiteMapPublishesCanonicalPublicURLs(t *testing.T) {
 	if len(index.Maps) != 2 {
 		t.Fatalf("child map count = %d, want 2", len(index.Maps))
 	}
-	if !strings.Contains(string(indexData), `<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>`) {
-		t.Fatal("sitemap index does not reference the sitemap stylesheet")
+	if strings.Contains(string(indexData), "xml-stylesheet") {
+		t.Fatal("sitemap index references a stylesheet")
 	}
 
 	allURLs := ""
@@ -158,8 +158,8 @@ func TestGenerateSiteMapPublishesCanonicalPublicURLs(t *testing.T) {
 			t.Errorf("sitemap URLs unexpectedly contain %q", excluded)
 		}
 	}
-	if !strings.Contains(allURLs, `<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>`) {
-		t.Fatal("child sitemap does not reference the sitemap stylesheet")
+	if strings.Contains(allURLs, "xml-stylesheet") {
+		t.Fatal("child sitemap references a stylesheet")
 	}
 }
 

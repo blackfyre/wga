@@ -1,7 +1,6 @@
 package sitemap
 
 import (
-	"bytes"
 	"encoding/xml"
 	"errors"
 	"fmt"
@@ -29,7 +28,6 @@ const (
 	legacyDirectoryName = "sitemaps"
 	indexFilename       = "sitemap.xml"
 	childPath           = "/sitemap/"
-	xslPath             = "/sitemap.xsl"
 )
 
 var generationMu sync.Mutex
@@ -142,9 +140,6 @@ func GenerateSiteMap(app core.App, sitemapConfig config.Sitemap) (result Result,
 	if filename != indexFilename {
 		return Result{}, fmt.Errorf("unexpected sitemap index filename %q", filename)
 	}
-	if err := attachStylesheet(stagingDir); err != nil {
-		return Result{}, err
-	}
 
 	_, err = validate(stagingDir, sitemapConfig)
 	if err != nil {
@@ -170,37 +165,6 @@ func GenerateSiteMap(app core.App, sitemapConfig config.Sitemap) (result Result,
 	result.CleanupErr = errors.Join(generatedpublication.Prune(app, version), agentResult.CleanupErr)
 
 	return result, nil
-}
-
-func attachStylesheet(directory string) error {
-	entries, err := os.ReadDir(directory)
-	if err != nil {
-		return fmt.Errorf("list staged sitemap files for stylesheet: %w", err)
-	}
-	processingInstruction := []byte(`<?xml-stylesheet type="text/xsl" href="` + xslPath + `"?>`)
-	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".xml") {
-			continue
-		}
-		filename := filepath.Join(directory, entry.Name())
-		data, err := os.ReadFile(filename)
-		if err != nil {
-			return fmt.Errorf("read staged sitemap %q for stylesheet: %w", entry.Name(), err)
-		}
-		declarationEnd := bytes.Index(data, []byte("?>"))
-		if declarationEnd < 0 {
-			return fmt.Errorf("staged sitemap %q has no XML declaration", entry.Name())
-		}
-		styled := append([]byte{}, data[:declarationEnd+2]...)
-		styled = append(styled, '\n')
-		styled = append(styled, processingInstruction...)
-		styled = append(styled, '\n')
-		styled = append(styled, data[declarationEnd+2:]...)
-		if err := os.WriteFile(filename, styled, 0o644); err != nil {
-			return fmt.Errorf("write stylesheet reference to sitemap %q: %w", entry.Name(), err)
-		}
-	}
-	return nil
 }
 
 func setupSitemapIndex(sitemapConfig config.Sitemap, outputPath string) *smg.SitemapIndex {

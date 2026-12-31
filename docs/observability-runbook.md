@@ -51,6 +51,14 @@ When an environment points WGA directly at a receiver that accepts only OTLP tra
 
 Collector or backend unavailability must not change WGA responses. If queues fill, bounded telemetry loss is preferable to application back-pressure.
 
+## Failed-request records
+
+PocketBase's log store keeps one record for each failed request, for at most 7 days. A record contains `method`, `route` (the matched pattern), `status`, `request_id`, `failure_category`, `error_type`, and, for a recovered panic, `stack`. It contains no request address, `Referer`, user agent, client address, or error text. To follow a reported failure, search the dashboard logs for the `X-Request-ID` value of the response. A `404` with route `/` is a request that matched no route.
+
+Keep the minimum log level at its default, "info". At debug level PocketBase stores internal messages that can contain client addresses and error text.
+
+To delete all stored log records, open the PocketBase dashboard as a superuser and open the log settings on the Logs page and select "Delete all logs", or send `DELETE /api/logs` with a superuser token. Deletion is permanent and also removes application events such as scheduled-run outcomes.
+
 ## Rollback
 
 Remove `OTEL_EXPORTER_OTLP_ENDPOINT` from the affected WGA environment and redeploy WGA. This disables exporters and telemetry middleware without changing request behaviour. Verify normal requests still succeed and new WGA telemetry stops arriving. The collector service and backend variables can then be rolled back or removed independently.
