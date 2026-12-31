@@ -3,6 +3,7 @@ import {
 	expectControlKeepsFocus,
 	expectLateEditSurvivesSwap,
 	holdResponse,
+	waitForPageScripts,
 } from "./helpers/text-search";
 
 const viewports = [390, 834, 1440];
@@ -173,6 +174,7 @@ test("a late timeline reply leaves the page reached with Back alone", async ({
 	page,
 }) => {
 	await page.goto("/timeline?from=1300&to=1400");
+	await waitForPageScripts(page);
 	const initial = page.url();
 	const start = page.getByRole("slider", { name: "Range starts" });
 	await start.fill("1350");

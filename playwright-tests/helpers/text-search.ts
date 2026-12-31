@@ -172,6 +172,13 @@ export async function expectHistoryMatchesEachSearchState(
 	await expect(search.field).toHaveValue("");
 }
 
+// Waits for the page scripts, so that the first edit is not lost.
+export async function waitForPageScripts(page: Page) {
+	await page.waitForFunction(
+		() => document.documentElement.dataset.keyboardNavigationReady === "true",
+	);
+}
+
 // Searches for first, then goes back while the reply to second is held. The late
 // reply must leave the restored address, title and field alone.
 export async function expectLateReplyKeepsRestoredState(
@@ -180,6 +187,7 @@ export async function expectLateReplyKeepsRestoredState(
 	second: string,
 ) {
 	const { page, field, param, path } = search;
+	await waitForPageScripts(page);
 	const initial = page.url();
 	const title = await page.title();
 	const value = await field.inputValue();

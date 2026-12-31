@@ -6,6 +6,7 @@ import {
 	expectTypingSurvivesInFlightSwap,
 	holdResponse,
 	type TextSearch,
+	waitForPageScripts,
 } from "./helpers/text-search";
 
 const searchField = (page: Page) =>
@@ -111,6 +112,7 @@ test("typing keeps the address, heading, title, field and results together", asy
 	page,
 }) => {
 	await page.goto("/search?q=No+Such+Record");
+	await waitForPageScripts(page);
 	const entries = await historyLength(page);
 	await searchField(page).fill("");
 	await expect(page).toHaveURL(/\/search$/);
@@ -130,6 +132,7 @@ test("Back after opening a result restores the typed search", async ({
 	page,
 }) => {
 	await page.goto("/search?q=No+Such+Record");
+	await waitForPageScripts(page);
 	await searchField(page).fill("Synthetic");
 	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
 
@@ -149,6 +152,7 @@ test("Enter searches in place and adds no entry for the search on show", async (
 	page,
 }) => {
 	await page.goto("/search");
+	await waitForPageScripts(page);
 	const entries = await historyLength(page);
 	const field = searchField(page);
 	await field.fill("Synthetic");
@@ -170,12 +174,14 @@ test("global search keeps characters typed while a search is in flight", async (
 	page,
 }) => {
 	await page.goto("/search");
+	await waitForPageScripts(page);
 	await expectTypingSurvivesInFlightSwap(globalTextSearch(page), "zz", "zq");
 	await expectSearchShown(page, "zzzq", "No artist matches that.");
 });
 
 test("global search history restores each earlier query", async ({ page }) => {
 	await page.goto("/search");
+	await waitForPageScripts(page);
 	await expectHistoryMatchesEachSearchState(globalTextSearch(page), "zz", "zq");
 });
 
@@ -183,6 +189,7 @@ test("a late search reply leaves the page reached with Back alone", async ({
 	page,
 }) => {
 	await page.goto("/search?q=No+Such+Record");
+	await waitForPageScripts(page);
 	await expectLateReplyKeepsRestoredState(
 		globalTextSearch(page),
 		"Synthetic",
@@ -195,6 +202,7 @@ test("a late search reply leaves a page that Back has to fetch alone", async ({
 	page,
 }) => {
 	await page.goto("/search?q=No+Such+Record");
+	await waitForPageScripts(page);
 	const search = globalTextSearch(page);
 	await search.field.fill("Synthetic");
 	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
@@ -223,6 +231,7 @@ test("a search typed just before Back does not start while Back fetches", async 
 	page,
 }) => {
 	await page.goto("/search?q=No+Such+Record");
+	await waitForPageScripts(page);
 	const field = searchField(page);
 	await field.fill("Synthetic");
 	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
@@ -254,6 +263,7 @@ test("a search waiting for an opened result does not start while Back fetches", 
 	page,
 }) => {
 	await page.goto("/search?q=No+Such+Record");
+	await waitForPageScripts(page);
 	const field = searchField(page);
 	await field.fill("Synthetic");
 	await expectSearchShown(page, "Synthetic", "SYNTHETIC ARTIST 01");
@@ -289,6 +299,7 @@ test("a search waiting for an opened result does not start while Back fetches", 
 
 test("a late search reply leaves the next page alone", async ({ page }) => {
 	await page.goto("/search?q=No+Such+Record");
+	await waitForPageScripts(page);
 	const late = await holdResponse(
 		page,
 		(url) => url.searchParams.get("q") === "zzzq",
