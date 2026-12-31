@@ -10,10 +10,12 @@ import (
 // addToItineraryForm renders the shared POST/HTMX form contract consumed by
 // every add control: the ordinary no-JavaScript POST fallback, the inherited
 // tray swap, the unset hx-select sentinel, and the artwork/CSRF hidden fields.
+// hx-sync is unset so that an add is never aborted by, and never aborts, a
+// search in the listing block that contains the control.
 // The button is supplied as children so each presentation keeps its own label,
 // classes, and disabled semantics without duplicating the form boundary.
 templ addToItineraryForm(artworkID string, csrf string, formClass string) {
-	<form method="post" action="/itineraries/draft/add" class={ formClass } hx-post="/itineraries/draft/add" hx-target="#itinerary-tray" hx-swap="outerHTML" hx-select="unset" data-itinerary-add-form={ artworkID }>
+	<form method="post" action="/itineraries/draft/add" class={ formClass } hx-post="/itineraries/draft/add" hx-target="#itinerary-tray" hx-swap="outerHTML" hx-select="unset" hx-sync="unset" data-itinerary-add-form={ artworkID }>
 		<input type="hidden" name="artwork_id" value={ artworkID }/>
 		<input type="hidden" name="_csrf" value={ csrf } data-itinerary-csrf-field/>
 		{ children... }

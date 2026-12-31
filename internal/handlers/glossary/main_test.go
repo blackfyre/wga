@@ -184,6 +184,7 @@ func TestGlossaryRouteSelectsTargetAwareResponse(t *testing.T) {
 			want    bool
 		}{
 			{trigger: "glossary-search", want: true},
+			{trigger: "glossary-clear", want: false},
 			{trigger: "", want: false},
 		} {
 			recorder := httptest.NewRecorder()
@@ -200,6 +201,10 @@ func TestGlossaryRouteSelectsTargetAwareResponse(t *testing.T) {
 			}
 			if got := strings.Contains(body, "hx-preserve"); got != test.want {
 				t.Errorf("trigger %q: hx-preserve rendered = %v, want %v", test.trigger, got, test.want)
+			}
+			wantFocus := test.trigger == "glossary-clear"
+			if got := strings.Contains(body, "autofocus"); got != wantFocus {
+				t.Errorf("trigger %q: autofocus rendered = %v, want %v", test.trigger, got, wantFocus)
 			}
 		}
 

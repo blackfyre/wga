@@ -1,10 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
 import { showArtworkResultActions } from "./helpers/artwork-search-prefs";
 import {
+	expectControlKeepsFocus,
 	expectDebouncedSearch,
 	expectHistoryMatchesEachSearchState,
+	expectLateEditSurvivesSwap,
 	expectNavigationAndHistoryUseStateValues,
+	expectTypingSupersedesControl,
 	expectTypingSurvivesInFlightSwap,
+	holdResponse,
 	type TextSearch,
 } from "./helpers/text-search";
 
@@ -466,4 +470,159 @@ test("artwork search swaps keep the document title in step with the state", asyn
 
 	await page.goto(page.url());
 	await expect(page).toHaveTitle(swapped);
+});
+
+test("typing while a sort response is loading replaces the old results", async ({
+	page,
+}) => {
+	await page.goto("/artworks");
+
+	await expectTypingSupersedesControl(
+		artworkSearchTextSearch(page),
+		page.getByRole("link", { name: "DATE", exact: true }),
+		"01-01",
+		page.getByText("1 WORK MATCHES", { exact: true }),
+	);
+	await expect(
+		page.locator("#artwork-search-results [data-view='grid'] article"),
+	).toHaveCount(1);
+
+	await page.goBack();
+	await expect(page).toHaveURL(/\/artworks$/);
+	await expect(page.locator("#artwork-query")).toHaveValue("");
+	await expect(
+		page.locator("#artwork-search-results [data-view='grid'] article"),
+	).not.toHaveCount(1);
+	await page.goForward();
+	await expect(page).toHaveURL(/[?&]q=01-01/);
+	await expect(page.getByText("1 WORK MATCHES", { exact: true })).toBeVisible();
+});
+
+test("a control activated after typing wins over the pending search", async ({
+	page,
+}) => {
+	await page.goto("/artworks");
+	const sorted = await holdResponse(
+		page,
+		(url) => url.searchParams.get("sort") === "date",
+	);
+	const searches: string[] = [];
+	page.on("request", (request) => {
+		if (new URL(request.url()).searchParams.get("q")) {
+			searches.push(request.url());
+		}
+	});
+
+	// One browser task, so that the click cannot fall outside the debounce.
+	const sort = await page
+		.getByRole("link", { name: "DATE", exact: true })
+		.elementHandle();
+	await page.locator("#artwork-query").evaluate((field, link) => {
+		(field as HTMLInputElement).value = "01-01";
+		field.dispatchEvent(new Event("input", { bubbles: true }));
+		(link as HTMLElement).click();
+	}, sort);
+	await sorted.request;
+	// Outlast the 500 ms debounce that the typing armed.
+	await page.waitForTimeout(700);
+	sorted.release();
+
+	await expect(page).toHaveURL(/[?&]sort=date/);
+	await expect(page.getByRole("link", { name: "DATE EARLIEST" })).toBeVisible();
+	await expect(page.locator("#artwork-query")).toHaveValue("");
+	await page.waitForTimeout(700);
+	expect(searches).toEqual([]);
+	await expect(page).toHaveURL(/[?&]sort=date/);
+});
+
+test("artwork filter options keep keyboard focus after each swap", async ({
+	page,
+}) => {
+	await page.goto("/artworks");
+	await expectControlKeepsFocus(
+		page,
+		page.locator("[name='art_school'][value='bohemian']"),
+		"Space",
+	);
+	await expect(
+		page.locator("[name='art_school'][value='bohemian']"),
+	).toBeChecked();
+	const type = page.locator("[name='art_type'][value='synthetic-test-type']");
+	const facet = type.locator("xpath=ancestor::details[1]");
+	await facet.locator("summary").click();
+	await expectControlKeepsFocus(page, type, "Space");
+	await expect(type).toBeChecked();
+});
+
+test("the first keystroke aborts another control's loading response", async ({
+	page,
+}) => {
+	const errors: string[] = [];
+	page.on("pageerror", (error) => errors.push(error.message));
+	await page.goto("/artworks");
+	const sorted = await holdResponse(
+		page,
+		(url) => url.searchParams.get("sort") === "date",
+	);
+	await page.getByRole("link", { name: "DATE", exact: true }).click();
+	const request = await sorted.request;
+
+	const field = page.locator("#artwork-query");
+	// Observed within one browser task, so before any debounce could end.
+	const aborted = await field.evaluate((element) => {
+		let seen = false;
+		document.addEventListener("htmx:sendAbort", () => {
+			seen = true;
+		});
+		(element as HTMLInputElement).value = "01-01";
+		element.dispatchEvent(new Event("input", { bubbles: true }));
+		return seen;
+	});
+	expect(aborted).toBe(true);
+	await expect.poll(() => request.failure()?.errorText).toBeTruthy();
+	sorted.release();
+
+	await expect(page.getByText("1 WORK MATCHES", { exact: true })).toBeVisible();
+	await expect(field).toHaveValue("01-01");
+	expect(errors).toEqual([]);
+});
+
+test("paging while a typed search is loading still ends on that search", async ({
+	page,
+}) => {
+	await page.goto("/artworks");
+	const typed = await holdResponse(
+		page,
+		(url) => url.searchParams.get("q") === "01-01",
+	);
+	const next = page.locator("[data-artwork-pagination] a[rel='next']");
+	const nextLink = await next.elementHandle();
+
+	await page.locator("#artwork-query").fill("01-01");
+	await typed.request;
+	const paged = page.waitForResponse(
+		(response) => new URL(response.url()).pathname === "/artworks/results",
+	);
+	// The skeleton covers the results by now; a click already under way lands.
+	await nextLink?.evaluate((link) => (link as HTMLElement).click());
+	await paged;
+	typed.release();
+
+	await expect(page.getByText("1 WORK MATCHES", { exact: true })).toBeVisible();
+	await expect(page).toHaveURL(/[?&]q=01-01/);
+	await expect(page.locator("#artwork-query")).toHaveValue("01-01");
+});
+
+test("a filter chosen just before a sort swap is still applied", async ({
+	page,
+}) => {
+	await page.goto("/artworks");
+	await expectLateEditSurvivesSwap(
+		page,
+		page.getByRole("link", { name: "DATE", exact: true }),
+		page.locator("input[name='art_school'][value='bohemian']"),
+		{ checked: true },
+		"art_school",
+		"bohemian",
+	);
 });

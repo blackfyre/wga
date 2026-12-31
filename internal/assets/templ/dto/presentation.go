@@ -55,6 +55,8 @@ type Field struct {
 
 // ChipOption is one value in a no-JavaScript filter choice.
 type ChipOption struct {
+	// ID is optional; it identifies the option's input across block swaps.
+	ID      string
 	Label   string
 	Value   string
 	Checked bool

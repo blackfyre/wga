@@ -1679,7 +1679,7 @@ func dualRoutedLinkAttrs(attrs []html.Attribute, href string, target string) []h
 		switch attr.Key {
 		case "href":
 			next = append(next, html.Attribute{Key: "href", Val: href})
-		case "hx-get", "hx-target", "hx-select", "hx-swap":
+		case "hx-get", "hx-target", "hx-select", "hx-swap", "hx-sync":
 		default:
 			next = append(next, attr)
 		}
@@ -1690,6 +1690,7 @@ func dualRoutedLinkAttrs(attrs []html.Attribute, href string, target string) []h
 		html.Attribute{Key: "hx-target", Val: target},
 		html.Attribute{Key: "hx-select", Val: target},
 		html.Attribute{Key: "hx-swap", Val: "outerHTML"},
+		html.Attribute{Key: "hx-sync", Val: target + ":replace"},
 	)
 }
 

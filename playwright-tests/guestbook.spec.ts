@@ -1,8 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 import {
+	expectControlKeepsFocus,
 	expectDebouncedSearch,
 	expectHistoryMatchesEachSearchState,
 	expectNavigationAndHistoryUseStateValues,
+	expectTypingSupersedesControl,
 	expectTypingSurvivesInFlightSwap,
 	type TextSearch,
 } from "./helpers/text-search";
@@ -158,5 +160,29 @@ test("guestbook search history restores each earlier query", async ({
 		guestbookSearchTextSearch(page),
 		"zz",
 		"zq",
+	);
+});
+
+test("typing while a year response is loading replaces the old entries", async ({
+	page,
+}) => {
+	await page.goto("/guestbook");
+
+	await expectTypingSupersedesControl(
+		guestbookSearchTextSearch(page),
+		page.getByRole("link", { name: "ALL", exact: true }),
+		"zzzq",
+		page.getByText("No entries match."),
+	);
+});
+
+test("guestbook year links keep keyboard focus after each swap", async ({
+	page,
+}) => {
+	await page.goto("/guestbook");
+	await expectControlKeepsFocus(page, page.locator("#guestbook-year-all"));
+	await expectControlKeepsFocus(
+		page,
+		page.locator("[id^='guestbook-year-']").nth(1),
 	);
 });

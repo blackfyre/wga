@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { holdResponse } from "./helpers/text-search";
 
 test("groups artist and work matches", async ({ page }) => {
 	await page.goto("/search?q=Synthetic");
@@ -44,4 +45,34 @@ test("debounced result swaps update the document title", async ({ page }) => {
 
 	await page.locator("#search").getByRole("searchbox").fill("Synthetic");
 	await expect(page).toHaveTitle("“Synthetic” · Search - WGA");
+});
+
+test("refining a slow search never shows the superseded results", async ({
+	page,
+}) => {
+	await page.goto("/search?q=No+Such+Record");
+	const slow = await holdResponse(
+		page,
+		(url) => url.searchParams.get("q") === "Synthetic",
+	);
+	const field = page.locator("#search").getByRole("searchbox");
+	await field.fill("Synthetic");
+	const superseded = await slow.request;
+
+	const refined = page.waitForRequest(
+		(request) => new URL(request.url()).searchParams.get("q") === "zzzq",
+	);
+	await field.fill("zzzq");
+	// The refined search is issued while the first is still held.
+	await refined;
+	await expect
+		.poll(() => superseded.failure()?.errorText)
+		.toBe("net::ERR_ABORTED");
+	slow.release();
+
+	await expect(page).toHaveTitle("“zzzq” · Search - WGA");
+	await expect(page.locator("#global-search-results")).toContainText(
+		"No artist matches that.",
+	);
+	await expect(field).toBeFocused();
 });
