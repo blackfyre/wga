@@ -14,7 +14,7 @@ The handler sends `HX-Push-Url` only when `HX-Current-URL` does not already name
 
 ### A request ends with the page that issued it
 
-HTMX applies a response's address even when the form that asked for it has left the document. `text-search.ts` therefore aborts the block's request when HTMX removes the block, and when HTMX has to fetch a history entry that is not in its cache, because the old page stays on show until that fetch completes. No search starts during that fetch. Both use HTMX events, so they do not depend on when HTMX starts.
+HTMX applies a response's address even when the form that asked for it has left the document. It also runs swaps in a view transition, so the old block stays in the document for a moment after Back or after the next page has loaded. `text-search.ts` therefore aborts the block's request as soon as HTMX starts to restore a history entry or to replace the block's surroundings, and again when the block is removed. When a history entry has to be fetched, no search starts until the fetch ends. The script uses HTMX events only, so it does not depend on when HTMX starts.
 
 The block, not the form, owns the request slot, as on the other listings. Opening a result therefore also cancels a search that is still loading.
 

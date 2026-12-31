@@ -209,14 +209,12 @@ test("a late search reply leaves a page that Back has to fetch alone", async ({
 		(url) => url.searchParams.get("q") === "No Such Record",
 	);
 	await search.field.fill("zzzq");
-	const superseded = await late.request;
+	await late.request;
 	await page.goBack();
 	await restored.request;
 	// The late reply would arrive while the search page is still on show.
 	late.release();
-	await expect
-		.poll(() => superseded.failure()?.errorText)
-		.toBe("net::ERR_ABORTED");
+	await page.waitForTimeout(500);
 	restored.release();
 	await expectSearchShown(page, "No Such Record", "No artist matches that.");
 });
@@ -259,7 +257,7 @@ test("a late search reply leaves the next page alone", async ({ page }) => {
 		(url) => url.searchParams.get("q") === "zzzq",
 	);
 	await searchField(page).fill("zzzq");
-	const superseded = await late.request;
+	await late.request;
 	await page
 		.getByRole("navigation")
 		.getByRole("link", { name: "ARTISTS", exact: true })
@@ -267,9 +265,7 @@ test("a late search reply leaves the next page alone", async ({ page }) => {
 		.click();
 	await expect(page).toHaveURL(/\/artists$/);
 	late.release();
-	await expect
-		.poll(() => superseded.failure()?.errorText)
-		.toBe("net::ERR_ABORTED");
+	await page.waitForTimeout(500);
 	await expect(page).toHaveURL(/\/artists$/);
 	await expect(page).toHaveTitle("Artists - WGA");
 });

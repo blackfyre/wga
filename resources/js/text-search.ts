@@ -115,6 +115,7 @@ type HtmxDetail = {
 	elt?: unknown;
 	requestConfig?: { elt?: unknown };
 	shouldSwap?: boolean;
+	target?: unknown;
 	triggeringEvent?: Event;
 	xhr?: XMLHttpRequest;
 	issueRequest?: (skipConfirmation?: boolean) => void;
@@ -129,6 +130,16 @@ const abortRequest = (scope: Element): void => {
 	scope.dispatchEvent(
 		new CustomEvent("htmx:abort", { bubbles: true, detail: {} }),
 	);
+};
+
+// Aborts the requests of the blocks inside root, except the block whose own
+// request is about to replace root.
+const abortBlocks = (root: ParentNode, requester: Element | null): void => {
+	for (const block of root.querySelectorAll(BLOCK_SELECTOR)) {
+		if (block !== requester) {
+			abortRequest(block);
+		}
+	}
 };
 
 const detailOf = (event: Event): HtmxDetail =>
@@ -201,9 +212,14 @@ export const initTextSearch = (): void => {
 	});
 
 	document.addEventListener("htmx:beforeSwap", (event) => {
-		const { requestConfig, shouldSwap } = detailOf(event);
+		const { requestConfig, shouldSwap, target } = detailOf(event);
 		const requester = requestConfig?.elt;
 		const scope = requester instanceof Element ? syncScopeOf(requester) : null;
+		// The swap runs later, in a view transition. A reply that arrives before
+		// then would still be applied.
+		if (shouldSwap && target instanceof Element) {
+			abortBlocks(target, scope);
+		}
 		if (scope && shouldSwap) {
 			const resume = holds.get(scope)?.resume;
 			holds.set(scope, {
@@ -247,22 +263,24 @@ export const initTextSearch = (): void => {
 		}
 	});
 
-	// HTMX announces each element before it removes it. When a block is replaced
-	// by its own request, that request is complete and the abort does nothing.
+	// A search can still start between those events and the swap. HTMX announces
+	// each element before it removes it. When a block is replaced by its own
+	// request, that request is complete and there is nothing to abort.
 	document.addEventListener("htmx:beforeCleanupElement", (event) => {
 		const removed = event.target;
 		if (removed instanceof Element && removed.matches(BLOCK_SELECTOR)) {
 			abortRequest(removed);
 		}
 	});
-	// When the history cache has no copy of a page, the page being left stays on
-	// show until HTMX has fetched the other. No search may start or finish then.
-	document.addEventListener("htmx:historyCacheMiss", (event) => {
-		historyFetch = detailOf(event).xhr;
-		for (const scope of document.querySelectorAll(BLOCK_SELECTOR)) {
-			abortRequest(scope);
-		}
-	});
+	// Going back or forward changes the address first and the page later. When the
+	// history cache has no copy, the page being left stays on show until HTMX has
+	// fetched the other, and no search may start.
+	for (const name of ["htmx:historyCacheHit", "htmx:historyCacheMiss"]) {
+		document.addEventListener(name, (event) => {
+			historyFetch = detailOf(event).xhr;
+			abortBlocks(document, null);
+		});
+	}
 
 	document.addEventListener("htmx:confirm", (event) => {
 		const { elt, triggeringEvent, issueRequest } = detailOf(event);

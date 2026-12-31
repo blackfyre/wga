@@ -192,15 +192,31 @@ export async function expectLateReplyKeepsRestoredState(
 		(url) => url.pathname === path && url.searchParams.get(param) === second,
 	);
 	await field.fill(second);
-	const request = await late.request;
+	await late.request;
+	// The restored page is swapped in after the address changes, so the request
+	// has to end before the block is removed.
+	await page.evaluate(() => {
+		let aborted = false;
+		document.addEventListener("htmx:sendAbort", () => {
+			aborted = true;
+		});
+		document.addEventListener(
+			"htmx:beforeCleanupElement",
+			() => {
+				document.documentElement.dataset.abortedInTime = String(aborted);
+			},
+			{ once: true },
+		);
+	});
 
 	await page.goBack();
 	await expect(page).toHaveURL(initial);
 	await expect(field).toHaveValue(value);
+	await expect(page.locator("html")).toHaveAttribute(
+		"data-aborted-in-time",
+		"true",
+	);
 	late.release();
-	await expect
-		.poll(() => request.failure()?.errorText)
-		.toBe("net::ERR_ABORTED");
 	await page.waitForTimeout(swapSettle);
 
 	await expect(page).toHaveURL(initial);
