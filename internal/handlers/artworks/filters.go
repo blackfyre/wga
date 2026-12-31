@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/blackfyre/wga/internal/utils"
 	"github.com/blackfyre/wga/internal/visitorprefs"
 	"github.com/pocketbase/dbx"
 )
@@ -367,47 +368,23 @@ func artworkSearchView(value string) string {
 	return "grid"
 }
 
-// normalizeArtworkYearBounds parses the year request state exactly once.
-// Malformed values fall back to the range defaults, each bound clamps to the
-// 100–2000 span, and reversed bounds are swapped so the canonical state always
-// reads from <= to. Bounds equal to their defaults are returned empty so the
-// canonical URL omits them, matching the result predicate and facet summary.
+// normalizeArtworkYearBounds parses the year request state exactly once and
+// applies the shared range rule to the 100–2000 span. Unset bounds are returned
+// empty so the canonical URL omits them, matching the result predicate and
+// facet summary.
 func normalizeArtworkYearBounds(rawFrom string, rawTo string) (string, string) {
-	from := parseArtworkYearBound(rawFrom, artworkYearMin)
-	to := parseArtworkYearBound(rawTo, artworkYearMax)
+	from, to := utils.NormalizeYearRange(
+		utils.ParseYearBound(rawFrom, artworkYearMin),
+		utils.ParseYearBound(rawTo, artworkYearMax),
+		artworkYearMin,
+		artworkYearMax,
+	)
 
-	from = clampArtworkYear(from)
-	to = clampArtworkYear(to)
-
-	if from > to {
-		from, to = to, from
-	}
-
-	return artworkYearBoundString(from, artworkYearMin), artworkYearBoundString(to, artworkYearMax)
+	return artworkYearBoundString(from), artworkYearBoundString(to)
 }
 
-func parseArtworkYearBound(raw string, fallback int) int {
-	value, err := strconv.Atoi(strings.TrimSpace(raw))
-	if err != nil {
-		return fallback
-	}
-
-	return value
-}
-
-func clampArtworkYear(value int) int {
-	if value < artworkYearMin {
-		return artworkYearMin
-	}
-	if value > artworkYearMax {
-		return artworkYearMax
-	}
-
-	return value
-}
-
-func artworkYearBoundString(value int, defaultValue int) string {
-	if value == defaultValue {
+func artworkYearBoundString(value int) string {
+	if value == 0 {
 		return ""
 	}
 

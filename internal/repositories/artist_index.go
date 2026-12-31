@@ -312,8 +312,11 @@ func (r *ArtistIndexRepository) artistWhere(filter ArtistIndexFilter) []dbx.Expr
 		))
 	}
 	if filter.BornActive {
-		// Each bound applies independently so a partial range (one side unset,
-		// represented by 0) never emits a hidden contradictory clause.
+		// Unknown birth years are stored as 0, so an upper bound alone would
+		// match them. Each bound applies independently so a partial range (one
+		// side unset, represented by 0) never emits a hidden contradictory
+		// clause.
+		exprs = append(exprs, dbx.NewExp("year_of_birth > 0"))
 		if filter.BornFrom > 0 {
 			exprs = append(exprs, dbx.NewExp(
 				"year_of_birth >= {:born_from}",

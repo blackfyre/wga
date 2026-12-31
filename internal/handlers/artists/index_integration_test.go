@@ -270,6 +270,33 @@ func TestBuildArtistIndexViewBornRangeWhenBoundsExist(t *testing.T) {
 	}
 }
 
+func TestBuildArtistIndexViewKeepsUnknownBirthYearsUntilRangeIsNarrowed(t *testing.T) {
+	app := newArtistsIndexApp(t)
+	saveIndexArtist(t, app, indexArtistSeed{id: "artistlow000001", name: "Van Low", birth: 1200, published: true})
+	saveIndexArtist(t, app, indexArtistSeed{id: "artisthigh00001", name: "Van High", birth: 1900, published: true})
+	saveIndexArtist(t, app, indexArtistSeed{id: "artistunknown01", name: "Van Unknown", published: true})
+
+	tests := []struct {
+		from, to string
+		total    int
+		note     string
+		path     string
+	}{
+		{"1200", "1900", 3, "", "/artists?q=van"},
+		{"1201", "1900", 1, "· BORN 1201–1900", "/artists?q=van&born_from=1201"},
+		{"1200", "1899", 1, "· BORN 1200–1899", "/artists?q=van&born_to=1899"},
+	}
+	for _, tt := range tests {
+		view, path, err := buildArtistIndexView(app, neturl.Values{"q": {"van"}, "born_from": {tt.from}, "born_to": {tt.to}})
+		if err != nil {
+			t.Fatalf("build view: %v", err)
+		}
+		if view.Total != tt.total || view.FilterNote != tt.note || path != tt.path {
+			t.Errorf("%s–%s = total %d note %q path %q, want %d %q %q", tt.from, tt.to, view.Total, view.FilterNote, path, tt.total, tt.note, tt.path)
+		}
+	}
+}
+
 func TestBuildArtistIndexViewNoBornRangeWithoutBounds(t *testing.T) {
 	app := newArtistsIndexApp(t)
 	view, _, err := buildArtistIndexView(app, neturl.Values{})
