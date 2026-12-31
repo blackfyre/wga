@@ -79,11 +79,7 @@ func TestSyntheticSeedMigrationImportsBaselineSchema(t *testing.T) {
 	if got, want := users.Id, "_pb_users_auth_"; got != want {
 		t.Fatalf("expected users collection ID %q, got %q", want, got)
 	}
-	for _, rule := range []*string{users.ListRule, users.ViewRule, users.UpdateRule, users.DeleteRule} {
-		if rule == nil || *rule != "id = @request.auth.id" {
-			t.Fatal("expected users self-only access rules")
-		}
-	}
+	assertUsersCollectionClosed(t, users)
 
 	artists, err := app.FindCollectionByNameOrId("artists")
 	if err != nil {

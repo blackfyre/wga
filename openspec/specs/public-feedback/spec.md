@@ -8,12 +8,17 @@ Define public feedback categorisation, contextual persistence, guidance, acknowl
 
 ### Requirement: Categorised contextual feedback reports
 
-The system SHALL let visitors submit a feedback report with a required category, required message, optional contact details, and the originating page context while retaining honeypot protection.
+The system SHALL let visitors submit a feedback report with a required category, required message, optional contact details, and the originating page context while retaining honeypot protection. The stored page context SHALL exclude query strings, fragments, and credentials, and SHALL keep the full path only for artist, artwork, tour, and static pages; any other page SHALL be stored with the first segment of its path only.
 
 #### Scenario: Visitor submits a correction report
 
 - **WHEN** a visitor selects the correction category, enters a valid message, and submits the feedback form
 - **THEN** the system persists the category, message, optional contact details, and source-page context as one feedback report.
+
+#### Scenario: Visitor submits a report from a private link
+
+- **WHEN** a visitor submits a report from a page whose address contains a private link token
+- **THEN** the stored source-page context does not contain the token.
 
 #### Scenario: Honeypot is completed
 
@@ -91,15 +96,19 @@ Each GitHub feedback form SHALL state that submitted content is public, SHALL te
 - **THEN** its public-submission guidance is visible before submission and no contact-detail field is presented.
 
 ### Requirement: Floating feedback links to the public project issue tracker
+
 The system SHALL render an accessible floating feedback link on every public route whose destination is `https://github.com/blackfyre/wga/issues?q=sort%3Aupdated-desc+is%3Aissue+state%3Aopen+`.
 
 #### Scenario: Visitor opens feedback
+
 - **WHEN** a visitor activates the floating feedback link from a public page
 - **THEN** the browser navigates to the configured public GitHub issue list without opening an in-application feedback form.
 
 ### Requirement: Feedback navigation is progressively available
+
 The system SHALL implement the floating feedback control as an ordinary link without requiring HTMX or JavaScript.
 
 #### Scenario: JavaScript is unavailable
+
 - **WHEN** a visitor activates feedback with JavaScript unavailable
 - **THEN** the browser follows the same public GitHub issue-list destination.

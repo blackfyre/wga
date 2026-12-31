@@ -75,11 +75,12 @@ templ ArtistsBlock(c ArtistsView) {
 	if utils.IsHTMXRequest(ctx) {
 		<title>{ utils.GetTitle(ctx) }</title>
 	}
-	<section id="artists" hx-indicator="#artist-search-skeleton" class="container mx-auto px-4 pb-20 pt-10 md:px-0 wga-enter">
+	<section id="artists" hx-sync="this:replace" hx-indicator="#artist-search-skeleton" class="container mx-auto px-4 pb-20 pt-10 md:px-0 wga-enter">
 		@components.PageHead("01 — ARTIST INDEX", "Artists",
 			"Painters, sculptors and architects in the collection. Browse alphabetically, or filter by school and period.")
 		<nav class="mt-10 flex flex-wrap gap-[2px] border-b border-wga-ink/15 pb-5" aria-label="Filter artists by letter">
 			<a
+				id="artists-letter-all"
 				href={ templ.URL(c.AllUrl) }
 				hx-get={ c.AllUrl }
 				hx-target="#artists"
@@ -91,6 +92,7 @@ templ ArtistsBlock(c ArtistsView) {
 			for _, letter := range c.Letters {
 				if letter.Enabled {
 					<a
+						id={ "artists-letter-" + letter.Label }
 						href={ templ.URL(letter.Href) }
 						hx-get={ letter.Href }
 						hx-target="#artists"
@@ -112,8 +114,7 @@ templ ArtistsBlock(c ArtistsView) {
 			hx-target="#artists"
 			hx-select="#artists"
 			hx-swap="outerHTML"
-			hx-trigger="change[!target.hasAttribute('data-text-search')], input[target.hasAttribute('data-text-search')] changed delay:500ms, input changed delay:300ms from:find input[type=range]"
-			hx-sync="this:replace"
+			hx-trigger="submit, change[!target.hasAttribute('data-text-search')], input[target.hasAttribute('data-text-search')] changed delay:500ms, input changed delay:300ms from:find input[type=range]"
 		>
 			if c.SelectedLetter != "" {
 				<input type="hidden" name="letter" value={ c.SelectedLetter }/>
@@ -131,6 +132,7 @@ templ ArtistsBlock(c ArtistsView) {
 				<div class="flex flex-wrap items-center gap-2 shrink-0">
 					<span class="font-mono text-(length:--t-11) tracking-[1px] text-muted mr-1.5">VIEW</span>
 					<a
+						id="artists-view-grid"
 						href={ templ.URL(c.GridUrl) }
 						hx-get={ c.GridUrl }
 						data-wga-view-pref="grid"
@@ -141,6 +143,7 @@ templ ArtistsBlock(c ArtistsView) {
 						aria-current={ artistsAriaCurrent(c.View != "list") }
 					>GRID</a>
 					<a
+						id="artists-view-list"
 						href={ templ.URL(c.ListUrl) }
 						hx-get={ c.ListUrl }
 						data-wga-view-pref="list"

@@ -81,9 +81,11 @@
 Classify the current task internally before implementation. Do not produce a ceremony-filled classification report.
 
 - Tier 0: trivial/local/mechanical. No subagent.
-- Tier 1: normal implementation. Implement directly; use `explore` only if repository reconnaissance would materially reduce uncertainty; run deterministic checks; use `review` after checks pass.
-- Tier 2: ambiguous, cross-cutting, difficult debugging, or significant architectural tradeoff. Use `architect` once before implementation; then implement, verify, and use `review`.
-- Tier 3: authentication, authorization, payments, secrets, destructive migration, data-loss risk, or another critical boundary. Use either `architect` or `security` before implementation, whichever addresses the dominant risk; then implement, verify, and use `review`.
+- Tier 1: normal implementation. Implement directly; use `recon` only if repository reconnaissance would materially reduce uncertainty; run deterministic checks; use `reviewer` after checks pass.
+- Tier 2: ambiguous, cross-cutting, difficult debugging, or significant architectural tradeoff. Use `architect` once before implementation; then implement, verify, and use `reviewer`.
+- Tier 3: authentication, authorization, payments, secrets, destructive migration, data-loss risk, or another critical boundary. Use either `architect` or `security` before implementation, whichever addresses the dominant risk; then implement, verify, and use `reviewer`.
+
+The project agents in `.claude/agents/` are `recon`, `architect`, `security`, `reviewer` and `browser`; each file states when to use it and when not. When a change alters browser behaviour that the Playwright specs do not cover, `browser` may take one of the two calls below. A `security` review of a finished diff replaces `reviewer`; it is not an extra call. Agent findings are advice and never count as an approval.
 
 Hard budget: at most two subagent calls for one task, including the final review. Never call a specialist merely because its name matches a file type or technology.
 
@@ -93,13 +95,13 @@ Hard budget: at most two subagent calls for one task, including the final review
 - Subagents must never delegate further.
 - Do not ask multiple agents the same question to manufacture consensus.
 - Do not hand a subagent a transcript or broad project dump. Provide only the task/question, relevant spec requirement, relevant paths, and the minimal diff/evidence it needs.
-- Prefer `explore` for locating facts. Prefer direct repository tools when the answer is already obvious from known paths.
+- Prefer `recon` for locating facts. Prefer direct repository tools when the answer is already obvious from known paths.
 
 ### Server-rendered frontend boundary
 
 - In Go `templ` + HTMX projects, frontend behavior commonly spans the handler, `.templ` component, returned fragment, swap target, CSS, and small vanilla-JS behavior. Treat that as one coherent implementation boundary owned by the primary agent.
 - Do not create or summon a frontend subagent merely because `.templ`, HTML, CSS, or JavaScript is involved.
-- For user-facing UI work, load `frontend-design` when visual/interaction/accessibility behavior changes and `htmx` when HTMX request/fragment/swap behavior changes. Skill loading is on-demand context and does not count against the two-subagent budget.
+- For user-facing UI work, load `frontend-design` when visual/interaction/accessibility behavior changes and `htmx` when HTMX request/fragment/swap behavior changes. Skill loading is on-demand context and does not count against the two-subagent budget. The approved Claude Design project (`docs/design-sync.md`) and the OpenSpec specifications outrank `frontend-design`: never "correct" approved design, such as its all-caps labels, hairline rules, middle dots or arrows, because the skill advises against it.
 - Prefer reusable templ fragment components that can be composed into full pages rather than duplicated full-page and HTMX markup.
 - Treat the HTMX interaction as an HTTP/rendering contract: initiating element -> request -> Go handler -> templ component -> response -> target/swap -> resulting DOM/state.
 - Vanilla JavaScript attached to swappable markup must survive repeated HTMX swaps; prefer native HTML, HTMX behavior, delegated listeners, or idempotent lifecycle initialization.
@@ -114,7 +116,7 @@ Hard budget: at most two subagent calls for one task, including the final review
 4. Implement the task end-to-end in the primary session.
 5. Run the project's deterministic verification in the cheapest useful order: formatter -> compile/typecheck -> focused tests -> broader tests -> lint/static analysis, adjusted to the repository's actual tooling.
 6. Correct deterministic failures in the primary session.
-7. After deterministic checks pass, request one independent `review` when the tier requires it.
+7. After deterministic checks pass, request one independent `reviewer` consultation when the tier requires it.
 8. Apply valid review findings and rerun the affected deterministic checks.
 9. Stop after two remediation cycles. Record the unresolved failure and evidence instead of starting an agent recursion.
 10. Mark an OpenSpec task complete only after its acceptance criteria and required verification are satisfied.

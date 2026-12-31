@@ -9,4 +9,5 @@ func RegisterHooks(app core.App) {
 	artworkCatalogueCacheHook(app)
 	collectionHoldingsCacheHook(app)
 	dualModeReferenceCacheHook(app)
+	closedAccountVerificationHook(app)
 }

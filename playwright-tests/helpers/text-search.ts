@@ -169,3 +169,136 @@ export async function expectHistoryMatchesEachSearchState(
 	await expect(search.page).toHaveURL(initial);
 	await expect(search.field).toHaveValue("");
 }
+
+export type HeldResponse = {
+	request: Promise<Request>;
+	release: () => void;
+};
+
+// Holds every enhanced response of the page whose URL matches until released,
+// so a check can order responses explicitly instead of racing timers.
+export async function holdResponse(
+	page: Page,
+	matches: (url: URL) => boolean,
+): Promise<HeldResponse> {
+	let release = () => {};
+	const released = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	const isHeld = (request: Request) =>
+		request.headers()["hx-request"] === "true" &&
+		matches(new URL(request.url()));
+	const request = page.waitForRequest(isHeld);
+	await page.route("**/*", async (route) => {
+		if (!isHeld(route.request())) {
+			await route.fallback();
+			return;
+		}
+		await released;
+		// The page may have aborted a request that a newer one superseded.
+		await route.continue().catch(() => {});
+	});
+	return { request, release };
+}
+
+// Long enough for a delivered response to be swapped in, were it not superseded.
+const swapSettle = 500;
+
+// Activates another control of the block, then types while its response is
+// still loading. The newer search must win: its results render, and the field
+// keeps the typed text and focus.
+export async function expectTypingSupersedesControl(
+	search: TextSearch,
+	control: Locator,
+	word: string,
+	result: Locator,
+) {
+	const typed = (url: URL) =>
+		url.pathname === search.path && url.searchParams.get(search.param) === word;
+	const controlResponse = await holdResponse(
+		search.page,
+		(url) => url.pathname.startsWith(search.path) && !typed(url),
+	);
+	const typedResponse = await holdResponse(search.page, typed);
+
+	await control.click();
+	await controlResponse.request;
+	await search.field.click();
+	await search.field.pressSequentially(word, { delay: keyDelay });
+	await typedResponse.request;
+
+	controlResponse.release();
+	await search.page.waitForTimeout(swapSettle);
+	typedResponse.release();
+
+	await expect(result).toBeVisible();
+	await expect(search.page).toHaveURL(
+		(url) => url.searchParams.get(search.param) === word,
+	);
+	await expectFocusedAtEnd(search.field, word);
+}
+
+// Activates a block control from the keyboard while its response is delayed and
+// asserts that the counterpart rendered by the swap receives focus.
+export async function expectControlKeepsFocus(
+	page: Page,
+	control: Locator,
+	key = "Enter",
+) {
+	const before = await control.elementHandle();
+	const path = new URL(page.url()).pathname;
+	const response = await holdResponse(page, (url) => url.pathname === path);
+
+	await control.focus();
+	await page.keyboard.press(key);
+	await response.request;
+	response.release();
+
+	// The original control leaving the document proves that the swap ran.
+	await expect
+		.poll(() => before?.evaluate((element) => element.isConnected))
+		.toBe(false);
+	await expect(control).toBeFocused();
+	await page.unroute("**/*");
+}
+
+// Activates another control of the block and edits a form field after that
+// control's response has arrived but before the view transition swaps it in.
+// The edit must be carried into the replacement form and searched.
+export async function expectLateEditSurvivesSwap(
+	page: Page,
+	control: Locator,
+	field: Locator,
+	edit: { value: string } | { checked: boolean },
+	param: string,
+	value: string,
+) {
+	await expect(field).toBeAttached();
+	await field.evaluate((element, change) => {
+		document.addEventListener(
+			"htmx:afterRequest",
+			() => {
+				const swapPending = element.isConnected;
+				Object.assign(element, change);
+				element.dispatchEvent(new Event("input", { bubbles: true }));
+				element.dispatchEvent(new Event("change", { bubbles: true }));
+				document.documentElement.dataset.lateEdit = String(swapPending);
+			},
+			{ once: true },
+		);
+	}, edit);
+	const before = await field.elementHandle();
+	await control.click();
+
+	await expect(page).toHaveURL((url) =>
+		url.searchParams.getAll(param).includes(value),
+	);
+	// The edit has to precede the swap, or this would not test the gap.
+	await expect(page.locator("html")).toHaveAttribute("data-late-edit", "true");
+	expect(await before?.evaluate((element) => element.isConnected)).toBe(false);
+	if ("checked" in edit) {
+		await expect(field).toBeChecked({ checked: edit.checked });
+	} else {
+		await expect(field).toHaveValue(edit.value);
+	}
+}

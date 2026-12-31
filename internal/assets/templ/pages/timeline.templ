@@ -112,7 +112,7 @@ templ TimelineBlock(c TimelineView) {
 	if utils.IsHTMXRequest(ctx) {
 		<title>{ utils.GetTitle(ctx) }</title>
 	}
-	<section id="timeline" class="container mx-auto px-4 pb-20 pt-10 md:px-0">
+	<section id="timeline" hx-sync="this:replace" class="container mx-auto px-4 pb-20 pt-10 md:px-0">
 		@components.PageHead("19 — TIMELINE EXPLORER", "Timeline",
 			"Set a window of years and read across the collection: which published works were dated to those years and which art periods were current.")
 		@timelineLanes(c)
@@ -125,11 +125,11 @@ templ TimelineBlock(c TimelineView) {
 			</div>
 			if len(c.Presets) > 0 {
 				<nav aria-label="Timeline presets" class="mt-6 flex flex-wrap gap-1.5">
-					for _, chip := range c.Presets {
+					for index, chip := range c.Presets {
 						if chip.Active {
-							<a href={ templ.SafeURL(chip.Href) } class="min-w-0 max-w-full break-words border border-wga-accent bg-wga-accent-bg px-3.5 py-1.5 font-mono text-(length:--t-11) tracking-[1px] text-wga-inv-fg transition-colors" aria-current="page" hx-get={ chip.Href } hx-target="#timeline" hx-select="#timeline" hx-swap="outerHTML">{ chip.Label }</a>
+							<a id={ "timeline-preset-" + strconv.Itoa(index) } href={ templ.SafeURL(chip.Href) } class="min-w-0 max-w-full break-words border border-wga-accent bg-wga-accent-bg px-3.5 py-1.5 font-mono text-(length:--t-11) tracking-[1px] text-wga-inv-fg transition-colors" aria-current="page" hx-get={ chip.Href } hx-target="#timeline" hx-select="#timeline" hx-swap="outerHTML">{ chip.Label }</a>
 						} else {
-							<a href={ templ.SafeURL(chip.Href) } class="min-w-0 max-w-full break-words border border-control px-3.5 py-1.5 font-mono text-(length:--t-11) tracking-[1px] text-wga-ink/70 transition-colors hover:border-wga-ink" hx-get={ chip.Href } hx-target="#timeline" hx-select="#timeline" hx-swap="outerHTML">{ chip.Label }</a>
+							<a id={ "timeline-preset-" + strconv.Itoa(index) } href={ templ.SafeURL(chip.Href) } class="min-w-0 max-w-full break-words border border-control px-3.5 py-1.5 font-mono text-(length:--t-11) tracking-[1px] text-wga-ink/70 transition-colors hover:border-wga-ink" hx-get={ chip.Href } hx-target="#timeline" hx-select="#timeline" hx-swap="outerHTML">{ chip.Label }</a>
 						}
 					}
 				</nav>

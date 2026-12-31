@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"path"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/blackfyre/wga/internal/assets/templ/components"
@@ -14,6 +16,7 @@ import (
 	"github.com/blackfyre/wga/internal/config"
 	"github.com/blackfyre/wga/internal/constants"
 	"github.com/blackfyre/wga/internal/errs"
+	"github.com/blackfyre/wga/internal/logging"
 	"github.com/blackfyre/wga/internal/utils"
 	"github.com/blackfyre/wga/internal/validation"
 	"github.com/pocketbase/pocketbase"
@@ -91,10 +94,13 @@ func processFeedbackForm(c *core.RequestEvent, app *pocketbase.PocketBase, envir
 	}
 
 	if err := c.BindBody(&postData); err != nil {
-		app.Logger().Error("Failed to parse form data", "error", err.Error())
+		app.Logger().Error("Failed to parse form data", "error_type", logging.ErrorType(err), "error", logging.Redact(err))
 		utils.SendToastMessage("Failed to parse form", "error", true, c, "")
 		return utils.ServerFaultError(c, utils.ServerFailure{Category: "server_fault", Cause: err})
 	}
+
+	// The form can set the source page too, so reduce it after binding.
+	postData.ReferTo = feedbackSourcePage(postData.ReferTo)
 
 	if err := validateFeedbackForm(postData); err != nil {
 		app.Logger().Error("Failed to validate form data", "error", err.Error())
@@ -207,4 +213,33 @@ func feedbackContext(referer string) string {
 	}
 
 	return "Home"
+}
+
+// publicPageGroups are the route groups whose paths identify public pages.
+var publicPageGroups = map[string]bool{"artists": true, "artworks": true, "pages": true, "tours": true}
+
+// feedbackSourcePage reduces a page address to what a report may store. Query
+// strings and fragments are dropped, and paths outside the public page groups
+// keep only their first segment, because later segments can be private link
+// tokens. A value that is not an absolute web address is dropped.
+func feedbackSourcePage(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+		return ""
+	}
+
+	origin := parsed.Scheme + "://" + parsed.Host
+	page := parsed.EscapedPath()
+	// Dot segments and encoded separators let a private path start with the name
+	// of a public group.
+	if strings.TrimSuffix(parsed.Path, "/") != strings.TrimSuffix(path.Clean("/"+parsed.Path), "/") ||
+		strings.Contains(parsed.Path, `\`) || strings.Contains(strings.ToLower(page), "%2f") {
+		return origin + "/"
+	}
+	group, _, nested := strings.Cut(strings.TrimPrefix(page, "/"), "/")
+	if nested && !publicPageGroups[group] {
+		page = "/" + group
+	}
+
+	return origin + page
 }

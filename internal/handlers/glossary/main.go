@@ -124,6 +124,7 @@ func renderGlossary(app *pocketbase.PocketBase, c *core.RequestEvent) error {
 		Letters:        glossaryLetters(allTerms),
 		Terms:          filterGlossaryTerms(allTerms, query),
 		PreserveQuery:  utils.RequestTriggeredBy(c, pages.GlossarySearchFormID),
+		FocusQuery:     utils.RequestTriggeredBy(c, pages.GlossaryClearLinkID),
 	}
 
 	ctx := tmplUtils.DecorateContext(tmplUtils.ContextFromRequest(c.Request), tmplUtils.TitleKey, "Glossary")
