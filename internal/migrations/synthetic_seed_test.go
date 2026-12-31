@@ -329,6 +329,13 @@ func TestSyntheticSeedImportExternalSQLite(t *testing.T) {
 	`); err != nil {
 		t.Fatalf("add external portrait source data: %v", err)
 	}
+	const (
+		mappedPath        = "/html/s/synthetic/work.html"
+		mappedDestination = "/artists/synthetic-artist-02-2236bdd57f7492e/work-07561d2efd0a6db"
+	)
+	if _, err := source.Exec(`INSERT INTO url_mappings (legacy_path, destination_url) VALUES (?, ?)`, mappedPath, mappedDestination); err != nil {
+		t.Fatalf("add external URL mapping: %v", err)
+	}
 
 	app := newMigrationTestApp(t, t.TempDir())
 	t.Cleanup(func() {
@@ -341,6 +348,9 @@ func TestSyntheticSeedImportExternalSQLite(t *testing.T) {
 	}
 	if err := addArtistSelections(app); err != nil {
 		t.Fatalf("create artist selections collection: %v", err)
+	}
+	if err := addURLMappings(app); err != nil {
+		t.Fatalf("create URL mappings collection: %v", err)
 	}
 	if err := addArtistIdentityFields(app); err != nil {
 		t.Fatalf("create artist identity fields: %v", err)
@@ -359,6 +369,18 @@ func TestSyntheticSeedImportExternalSQLite(t *testing.T) {
 	}
 	if err := seed.Import(app, sourcePath); err != nil {
 		t.Fatalf("import external SQLite source: %v", err)
+	}
+
+	assertSyntheticCollectionCounts(t, app, map[string]int{"url_mappings": 1})
+	mapping, err := app.FindFirstRecordByData("url_mappings", "legacy_path", mappedPath)
+	if err != nil {
+		t.Fatalf("find imported URL mapping: %v", err)
+	}
+	if got := mapping.GetString("destination_url"); got != mappedDestination {
+		t.Fatalf("imported URL mapping destination = %q, want %q", got, mappedDestination)
+	}
+	if rules := mapping.Collection(); rules.ListRule != nil || rules.ViewRule != nil || rules.CreateRule != nil || rules.UpdateRule != nil || rules.DeleteRule != nil {
+		t.Fatal("URL mappings are not limited to superusers")
 	}
 
 	artist, err := app.FindRecordById("artists", "2236bdd57f7492e")

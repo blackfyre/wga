@@ -29,5 +29,6 @@ const (
 	CollectionGuidedTourIndexRows          = "guided_tour_index_rows"
 	CollectionGuidedTourBibliography       = "guided_tour_bibliography"
 	CollectionGuidedTourLegacyRoutes       = "guided_tour_legacy_routes"
+	CollectionURLMappings                  = "url_mappings"
 	CacheGuestbookYears                    = "guestbook:years"
 )

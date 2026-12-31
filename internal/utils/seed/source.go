@@ -55,6 +55,7 @@ type sourceData struct {
 	strings           []sourceString
 	staticPages       []sourceStaticPage
 	selections        []sourceSelection
+	urlMappings       []sourceURLMapping
 	artworkFiles      map[string]sourceFile
 	musicFiles        map[string]sourceFile
 }
@@ -223,6 +224,13 @@ type sourceSelection struct {
 	SourceHash   string
 	ContentHash  string
 	Published    bool
+}
+
+// sourceURLMapping is one producer url_mappings record: an old Web Gallery of
+// Art pathname and the application address that replaces it.
+type sourceURLMapping struct {
+	LegacyPath     string
+	DestinationURL string
 }
 
 func sourcePathsFor(sqlitePath string) (sourcePaths, error) {
@@ -404,6 +412,10 @@ func loadSourceData(paths sourcePaths) (sourceData, error) {
 		return sourceData{}, err
 	}
 	if data.selections, err = loadSelections(db); err != nil {
+		return sourceData{}, err
+	}
+
+	if data.urlMappings, err = loadURLMappings(db); err != nil {
 		return sourceData{}, err
 	}
 
@@ -1103,6 +1115,32 @@ func loadSelections(db *sql.DB) ([]sourceSelection, error) {
 		}
 		item.ArtworkIDs = ids
 		item.Published = published != 0
+		items = append(items, item)
+	}
+
+	return items, rows.Err()
+}
+
+// loadURLMappings reads the producer's old-address mappings. Older exports
+// predate the table, so a missing table yields an empty set.
+func loadURLMappings(db *sql.DB) ([]sourceURLMapping, error) {
+	hasMappings, err := hasTable(db, "url_mappings")
+	if err != nil || !hasMappings {
+		return nil, err
+	}
+
+	rows, err := db.Query("SELECT legacy_path, destination_url FROM url_mappings ORDER BY legacy_path")
+	if err != nil {
+		return nil, fmt.Errorf("read URL mappings: %w", err)
+	}
+	defer closeRows(rows)
+
+	items := []sourceURLMapping{}
+	for rows.Next() {
+		item := sourceURLMapping{}
+		if err := rows.Scan(&item.LegacyPath, &item.DestinationURL); err != nil {
+			return nil, fmt.Errorf("scan URL mappings: %w", err)
+		}
 		items = append(items, item)
 	}
 

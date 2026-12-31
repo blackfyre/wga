@@ -17,6 +17,7 @@ import (
 	itineraryhandlers "github.com/blackfyre/wga/internal/handlers/itineraries"
 	"github.com/blackfyre/wga/internal/handlers/keyboard"
 	"github.com/blackfyre/wga/internal/handlers/landing"
+	"github.com/blackfyre/wga/internal/handlers/legacyaddresses"
 	"github.com/blackfyre/wga/internal/handlers/licences"
 	"github.com/blackfyre/wga/internal/handlers/music"
 	"github.com/blackfyre/wga/internal/handlers/search"
@@ -68,6 +69,7 @@ func RegisterHandlers(app *pocketbase.PocketBase, environment config.Environment
 	artworks.RegisterArtworksHandlers(app)
 	inspire.RegisterHandlers(app)
 	landing.RegisterHandlers(app)
+	legacyaddresses.RegisterHandlers(app)
 	licences.RegisterHandlers(app)
 	search.RegisterHandlers(app)
 	statistics.RegisterHandlers(app)

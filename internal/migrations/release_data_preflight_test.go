@@ -50,6 +50,9 @@ func TestReleaseDataPreflightExternalSourcePreservesReleaseData(t *testing.T) {
 	if err := addArtistSelections(app); err != nil {
 		t.Fatalf("create artist selections collection: %v", err)
 	}
+	if err := addURLMappings(app); err != nil {
+		t.Fatalf("create URL mappings collection: %v", err)
+	}
 	if err := addArtistIdentityFields(app); err != nil {
 		t.Fatalf("create artist identity fields: %v", err)
 	}
