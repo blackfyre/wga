@@ -381,6 +381,24 @@ test("dual pane route target changes preserve the opposite pane through history"
 	await expect(opposite).toContainText("THIS REPRODUCTION");
 });
 
+for (const pane of [
+	{ side: "left", prefix: "l" },
+	{ side: "right", prefix: "r" },
+]) {
+	test(`a name search in the ${pane.side} pane does not filter by the untouched birth range`, async ({
+		page,
+	}) => {
+		await page.goto("/dual-mode");
+		const area = page.locator(`#dual-${pane.side}`);
+		await area.locator(`input[name='${pane.prefix}_q']`).fill("Artist 04");
+
+		await expect(page).toHaveURL(new RegExp(`${pane.prefix}_q=Artist\\+04`));
+		await expect(area).toContainText("1 ARTIST");
+		await expect(area).not.toContainText("· BORN");
+		expect(page.url()).not.toContain("_born_");
+	});
+}
+
 function dualModeArtistIndexTextSearch(page: Page): TextSearch {
 	return {
 		page,

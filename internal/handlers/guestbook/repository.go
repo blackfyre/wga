@@ -80,14 +80,19 @@ func (r repository) publicCounts(selected filters) (int, int, error) {
 	return total, scopeTotal, nil
 }
 
-func (r repository) publicEntries(selected filters, limit int) ([]dto.GuestbookEntry, error) {
+func (r repository) publicEntries(selected filters, limit int, offset int) ([]dto.GuestbookEntry, error) {
+	// PocketBase reads a limit of 0 as "no limit".
+	if limit <= 0 {
+		return nil, nil
+	}
+
 	filter, params := publicFilter(selected)
 	records, err := r.app.FindRecordsByFilter(
 		constants.CollectionGuestbook,
 		filter,
 		"-created,-id",
 		limit,
-		0,
+		offset,
 		params,
 	)
 	if err != nil {
@@ -146,7 +151,7 @@ func publicFilter(filters filters) (string, dbx.Params) {
 	parts := []string{"moderation_state = {:approved}"}
 	params := dbx.Params{"approved": guestbookStateApproved}
 
-	if filters.Year != "all" {
+	if filters.Year != yearAll {
 		parts = append(parts, "created ~ {:year}")
 		params["year"] = filters.Year
 	}
