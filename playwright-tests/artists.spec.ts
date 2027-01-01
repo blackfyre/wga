@@ -4,6 +4,7 @@ import {
 	expectDebouncedSearch,
 	expectHistoryMatchesEachSearchState,
 	expectLateEditSurvivesSwap,
+	expectLateReplyKeepsRestoredState,
 	expectNavigationAndHistoryUseStateValues,
 	expectTypingSupersedesControl,
 	expectTypingSurvivesInFlightSwap,
@@ -321,6 +322,17 @@ test("artist index history restores each earlier query", async ({ page }) => {
 		artistIndexTextSearch(page),
 		"zz",
 		"zq",
+	);
+});
+
+test("a late artist search reply leaves the page reached with Back alone", async ({
+	page,
+}) => {
+	await page.goto("/artists");
+	await expectLateReplyKeepsRestoredState(
+		artistIndexTextSearch(page),
+		"zz",
+		"zzzq",
 	);
 });
 

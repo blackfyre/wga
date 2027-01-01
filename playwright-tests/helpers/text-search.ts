@@ -12,6 +12,8 @@ import {
 
 const keyDelay = 90;
 const debounceSettle = 900;
+// Long enough for a delivered response to be swapped in, were it not superseded.
+const swapSettle = 500;
 
 export type TextSearch = {
 	page: Page;
@@ -170,6 +172,66 @@ export async function expectHistoryMatchesEachSearchState(
 	await expect(search.field).toHaveValue("");
 }
 
+// Waits for the page scripts, so that the first edit is not lost.
+export async function waitForPageScripts(page: Page) {
+	await page.waitForFunction(
+		() => document.documentElement.dataset.keyboardNavigationReady === "true",
+	);
+}
+
+// Searches for first, then goes back while the reply to second is held. The late
+// reply must leave the restored address, title and field alone.
+export async function expectLateReplyKeepsRestoredState(
+	search: TextSearch,
+	first: string,
+	second: string,
+) {
+	const { page, field, param, path } = search;
+	await waitForPageScripts(page);
+	const initial = page.url();
+	const title = await page.title();
+	const value = await field.inputValue();
+	await field.fill(first);
+	await expect(page).toHaveURL((url) => url.searchParams.get(param) === first);
+	// HTMX sets up a replaced form shortly after the address changes.
+	await page.waitForTimeout(swapSettle);
+	const late = await holdResponse(
+		page,
+		(url) => url.pathname === path && url.searchParams.get(param) === second,
+	);
+	await field.fill(second);
+	await late.request;
+	// The restored page is swapped in after the address changes, so the request
+	// has to end before the block is removed.
+	await page.evaluate(() => {
+		let aborted = false;
+		document.addEventListener("htmx:sendAbort", () => {
+			aborted = true;
+		});
+		document.addEventListener(
+			"htmx:beforeCleanupElement",
+			() => {
+				document.documentElement.dataset.abortedInTime = String(aborted);
+			},
+			{ once: true },
+		);
+	});
+
+	await page.goBack();
+	await expect(page).toHaveURL(initial);
+	await expect(field).toHaveValue(value);
+	await expect(page.locator("html")).toHaveAttribute(
+		"data-aborted-in-time",
+		"true",
+	);
+	late.release();
+	await page.waitForTimeout(swapSettle);
+
+	await expect(page).toHaveURL(initial);
+	await expect(page).toHaveTitle(title);
+	await expect(field).toHaveValue(value);
+}
+
 export type HeldResponse = {
 	request: Promise<Request>;
 	release: () => void;
@@ -186,7 +248,8 @@ export async function holdResponse(
 		release = resolve;
 	});
 	const isHeld = (request: Request) =>
-		request.headers()["hx-request"] === "true" &&
+		(request.headers()["hx-request"] === "true" ||
+			request.headers()["hx-history-restore-request"] === "true") &&
 		matches(new URL(request.url()));
 	const request = page.waitForRequest(isHeld);
 	await page.route("**/*", async (route) => {
@@ -200,9 +263,6 @@ export async function holdResponse(
 	});
 	return { request, release };
 }
-
-// Long enough for a delivered response to be swapped in, were it not superseded.
-const swapSettle = 500;
 
 // Activates another control of the block, then types while its response is
 // still loading. The newer search must win: its results render, and the field

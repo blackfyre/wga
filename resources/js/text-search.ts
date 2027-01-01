@@ -31,6 +31,8 @@
 //   in that gap also waits: issued from a form about to be replaced, it would
 //   have no block left to render into. Fields edited in the gap are carried
 //   into the form that replaces the edited one, which then searches again.
+// - Leaving the page, or going back or forward, aborts the block's request. HTMX
+//   would otherwise put a late response's address over the page now on show.
 //
 // Listeners are document-level and bound once, so they survive every swap.
 
@@ -57,6 +59,12 @@ const abortedForms = new WeakMap<Element, Element>();
 // Fields edited after a response arrived but before its swap ran, keyed by the
 // element that requested it.
 const lateEdits = new WeakMap<Element, Set<FormField>>();
+
+// The latest request for a page that is missing from the history cache.
+let historyFetch: XMLHttpRequest | undefined;
+
+const isFetchingHistory = (): boolean =>
+	historyFetch !== undefined && historyFetch.readyState !== XMLHttpRequest.DONE;
 
 type FormField = HTMLInputElement | HTMLSelectElement;
 
@@ -110,8 +118,31 @@ type HtmxDetail = {
 	elt?: unknown;
 	requestConfig?: { elt?: unknown };
 	shouldSwap?: boolean;
+	target?: unknown;
 	triggeringEvent?: Event;
+	xhr?: XMLHttpRequest;
 	issueRequest?: (skipConfirmation?: boolean) => void;
+};
+
+// The listing blocks. Forms that post data declare another strategy or none, so
+// their requests are never aborted.
+const BLOCK_SELECTOR = '[hx-sync="this:replace"]';
+
+const abortRequest = (scope: Element): void => {
+	// HTMX reads detail.elt, so detail must not be null.
+	scope.dispatchEvent(
+		new CustomEvent("htmx:abort", { bubbles: true, detail: {} }),
+	);
+};
+
+// Aborts the requests of the blocks inside root, except the block whose own
+// request is about to replace root.
+const abortBlocks = (root: ParentNode, requester: Element | null): void => {
+	for (const block of root.querySelectorAll(BLOCK_SELECTOR)) {
+		if (block !== requester) {
+			abortRequest(block);
+		}
+	}
 };
 
 const detailOf = (event: Event): HtmxDetail =>
@@ -184,9 +215,14 @@ export const initTextSearch = (): void => {
 	});
 
 	document.addEventListener("htmx:beforeSwap", (event) => {
-		const { requestConfig, shouldSwap } = detailOf(event);
+		const { requestConfig, shouldSwap, target } = detailOf(event);
 		const requester = requestConfig?.elt;
 		const scope = requester instanceof Element ? syncScopeOf(requester) : null;
+		// The swap runs later, in a view transition. A reply that arrives before
+		// then would still be applied.
+		if (shouldSwap && target instanceof Element) {
+			abortBlocks(target, scope);
+		}
 		if (scope && shouldSwap) {
 			const resume = holds.get(scope)?.resume;
 			holds.set(scope, {
@@ -216,10 +252,7 @@ export const initTextSearch = (): void => {
 		}
 		if (!hold.swapping) {
 			holds.delete(scope);
-			// HTMX reads detail.elt, so detail must not be null.
-			scope.dispatchEvent(
-				new CustomEvent("htmx:abort", { bubbles: true, detail: {} }),
-			);
+			abortRequest(scope);
 			return;
 		}
 		const field = event.target;
@@ -233,14 +266,38 @@ export const initTextSearch = (): void => {
 		}
 	});
 
+	// A search can still start between those events and the swap. HTMX announces
+	// each element before it removes it. When a block is replaced by its own
+	// request, that request is complete and there is nothing to abort.
+	document.addEventListener("htmx:beforeCleanupElement", (event) => {
+		const removed = event.target;
+		if (removed instanceof Element && removed.matches(BLOCK_SELECTOR)) {
+			abortRequest(removed);
+		}
+	});
+	// Going back or forward changes the address first and the page later. When the
+	// history cache has no copy, the page being left stays on show until HTMX has
+	// fetched the other, and no search may start.
+	for (const name of ["htmx:historyCacheHit", "htmx:historyCacheMiss"]) {
+		document.addEventListener(name, (event) => {
+			historyFetch = detailOf(event).xhr;
+			abortBlocks(document, null);
+		});
+	}
+
 	document.addEventListener("htmx:confirm", (event) => {
 		const { elt, triggeringEvent, issueRequest } = detailOf(event);
 		const scope = elt instanceof HTMLFormElement ? syncScopeOf(elt) : null;
 		if (!scope) {
 			return;
 		}
+		if (isFetchingHistory()) {
+			event.preventDefault();
+			return;
+		}
 		const search = () => {
-			if ((elt as HTMLFormElement).isConnected) {
+			// A search that waited for another request resumes here.
+			if ((elt as HTMLFormElement).isConnected && !isFetchingHistory()) {
 				issueRequest?.();
 			}
 		};

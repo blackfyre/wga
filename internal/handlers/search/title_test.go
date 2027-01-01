@@ -69,6 +69,54 @@ func TestSearchFullPageTitles(t *testing.T) {
 	}
 }
 
+// The heading outside the results names the same search as the fragment, and the
+// field is not part of the response, so the swap cannot disturb typing.
+func TestSearchResultsFragmentUpdatesHeadingOutOfBand(t *testing.T) {
+	fragment := renderSearchForTitle(t, "/search/results?q=giotto", true)
+	_, heading, found := strings.Cut(fragment, `<h1 id="global-search-heading"`)
+	heading, _, _ = strings.Cut(heading, "</h1>")
+	if !found || !strings.Contains(heading, `hx-swap-oob="true"`) || !strings.Contains(heading, "Results for &#34;giotto&#34;") {
+		t.Fatalf("fragment heading is not an out-of-band heading for giotto: %q", heading)
+	}
+	if strings.Contains(fragment, "data-text-search") {
+		t.Fatal("fragment contains the search field")
+	}
+	if page := renderSearchForTitle(t, "/search?q=giotto", false); strings.Contains(page, "hx-swap-oob") {
+		t.Fatal("full page heading is marked out of band")
+	}
+}
+
+func TestSearchResultsPushOnlyANewAddress(t *testing.T) {
+	app := newSearchTestApp(t)
+	for _, test := range []struct {
+		name    string
+		target  string
+		current string
+		want    string
+	}{
+		{name: "new search", target: "/search/results?q=van+Gogh+%26+co", current: "http://localhost/search?q=van", want: "/search?q=van+Gogh+%26+co"},
+		{name: "cleared search", target: "/search/results?q=", current: "http://localhost/search?q=van", want: "/search"},
+		{name: "first search", target: "/search/results?q=van", current: "http://localhost/search", want: "/search?q=van"},
+		{name: "repeated search", target: "/search/results?q=van", current: "http://localhost/search?q=van"},
+		{name: "added space", target: "/search/results?q=van+", current: "http://localhost/search?q=van"},
+		{name: "no browser address", target: "/search/results?q=van", want: "/search?q=van"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			request := httptest.NewRequest(http.MethodGet, test.target, nil)
+			request.Header.Set("HX-Request", "true")
+			request.Header.Set("HX-Current-URL", test.current)
+			recorder := httptest.NewRecorder()
+			event := &core.RequestEvent{Event: router.Event{Request: request, Response: recorder}}
+			if err := render(app, event); err != nil {
+				t.Fatalf("render(%s) error = %v", test.target, err)
+			}
+			if got := recorder.Header().Get("HX-Push-Url"); got != test.want {
+				t.Errorf("HX-Push-Url = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 // The page body defaults hx-select to #mc-area, which the results fragment does
 // not contain. The debounced form must opt out so the swap keeps its target.
 func TestSearchFormSwapDoesNotInheritPageSelect(t *testing.T) {

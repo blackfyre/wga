@@ -5,6 +5,7 @@ import (
 	"context"
 	"github.com/blackfyre/wga/internal/artworks"
 	"net/http"
+	neturl "net/url"
 	"strings"
 
 	"github.com/blackfyre/wga/internal/assets/templ/pages"
@@ -111,6 +112,14 @@ func searchTitle(term string) string {
 	}, nil)
 }
 
+// showsSearch reports whether a browser address already names the search for
+// term, so that repeating a search adds no history entry.
+func showsSearch(address string, term string) bool {
+	current, err := neturl.Parse(address)
+
+	return err == nil && current.Path == "/search" && strings.TrimSpace(current.Query().Get("q")) == term
+}
+
 func render(app *pocketbase.PocketBase, c *core.RequestEvent) error {
 	term := strings.TrimSpace(c.Request.URL.Query().Get("q"))
 	view, err := searchView(c.Request.Context(), app, term)
@@ -123,6 +132,9 @@ func render(app *pocketbase.PocketBase, c *core.RequestEvent) error {
 	ctx = tmplUtils.DecorateContext(ctx, tmplUtils.DescriptionKey, "Search artists and artworks in the collection.")
 	var output bytes.Buffer
 	if utils.IsHtmxRequest(c) && c.Request.URL.Path == "/search/results" {
+		if !showsSearch(c.Request.Header.Get("HX-Current-URL"), term) {
+			c.Response.Header().Set("HX-Push-Url", view.Path())
+		}
 		err = pages.SearchResultsResponse(view).Render(ctx, &output)
 	} else {
 		err = pages.SearchPage(view).Render(ctx, &output)

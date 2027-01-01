@@ -3,6 +3,7 @@ import {
 	expectControlKeepsFocus,
 	expectLateEditSurvivesSwap,
 	holdResponse,
+	waitForPageScripts,
 } from "./helpers/text-search";
 
 const viewports = [390, 834, 1440];
@@ -167,6 +168,31 @@ test("moving the window while a preset response is loading applies the new windo
 	await expect(page.getByRole("slider", { name: "Range starts" })).toHaveValue(
 		"1500",
 	);
+});
+
+test("a late timeline reply leaves the page reached with Back alone", async ({
+	page,
+}) => {
+	await page.goto("/timeline?from=1300&to=1400");
+	await waitForPageScripts(page);
+	const initial = page.url();
+	const start = page.getByRole("slider", { name: "Range starts" });
+	await start.fill("1350");
+	await expect(page).toHaveURL(/[?&]from=1350/);
+	// HTMX sets up the new form shortly after the address changes.
+	await page.waitForTimeout(500);
+	const late = await holdResponse(
+		page,
+		(url) => url.searchParams.get("from") === "1370",
+	);
+	await start.fill("1370");
+	await late.request;
+	await page.goBack();
+	await expect(page).toHaveURL(initial);
+	late.release();
+	await page.waitForTimeout(500);
+	await expect(page).toHaveURL(initial);
+	await expect(start).toHaveValue("1300");
 });
 
 test("timeline presets keep keyboard focus after each swap", async ({
