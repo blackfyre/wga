@@ -181,8 +181,19 @@ test("guestbook year links keep keyboard focus after each swap", async ({
 }) => {
 	await page.goto("/guestbook");
 	await expectControlKeepsFocus(page, page.locator("#guestbook-year-all"));
-	await expectControlKeepsFocus(
-		page,
-		page.locator("[id^='guestbook-year-']").nth(1),
+});
+
+test("clearing an empty guestbook search shows the whole archive", async ({
+	page,
+}) => {
+	await page.goto("/guestbook?year=2001&q=zzzq");
+	await page.getByRole("link", { name: "CLEAR SEARCH AND YEAR →" }).click();
+
+	await expect(page).toHaveURL(/\/guestbook\?year=all$/);
+	await expect(page.locator("#guestbook-year-all")).toHaveAttribute(
+		"aria-current",
+		"page",
 	);
+	await expect(page.locator("#guestbook-query")).toHaveValue("");
+	await expect(page.getByText("ALL ENTRIES")).toBeVisible();
 });

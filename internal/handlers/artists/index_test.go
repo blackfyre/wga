@@ -89,7 +89,7 @@ func TestParseIndexQueryRejectsInvalidValues(t *testing.T) {
 	}
 }
 
-func TestParseIndexQueryClampsBornRange(t *testing.T) {
+func TestParseIndexQueryTreatsFullBornRangeAsUnset(t *testing.T) {
 	values := neturl.Values{
 		"born_from": {"1000"},
 		"born_to":   {"9999"},
@@ -97,11 +97,11 @@ func TestParseIndexQueryClampsBornRange(t *testing.T) {
 
 	query := parseIndexQuery(values, 1500, 1900)
 
-	if query.bornFrom != 1500 {
-		t.Errorf("born_from = %d, want clamped 1500", query.bornFrom)
+	if query.bornFrom != 0 || query.bornTo != 0 {
+		t.Errorf("born range = (%d, %d), want unset for a range at its limits", query.bornFrom, query.bornTo)
 	}
-	if query.bornTo != 1900 {
-		t.Errorf("born_to = %d, want clamped 1900", query.bornTo)
+	if got := query.path(); got != "/artists" {
+		t.Errorf("path = %q, want no birth-year parameters", got)
 	}
 }
 
@@ -115,25 +115,6 @@ func TestParseIndexQueryReordersReversedBornRange(t *testing.T) {
 
 	if query.bornFrom != 1600 || query.bornTo != 1800 {
 		t.Errorf("born range = (%d, %d), want reordered (1600, 1800)", query.bornFrom, query.bornTo)
-	}
-}
-
-func TestClampBornYearHandlesMissingAndInvalid(t *testing.T) {
-	for _, input := range []string{"", "abc", "  ", "12.5"} {
-		if value, ok := clampBornYear(input, 1500, 1900); value != 0 || ok {
-			t.Errorf("clampBornYear(%q) = (%d, %t), want (0, false)", input, value, ok)
-		}
-	}
-}
-
-func TestClampBornYearDiscardsWithoutKnownBounds(t *testing.T) {
-	// When the published set has no known birth years there is no range to
-	// clamp against, so a supplied bound must be treated as unset rather than
-	// leaking into the repository filter and hiding every artist.
-	for _, bounds := range [][2]int{{0, 0}, {1500, 0}, {0, 1900}} {
-		if value, ok := clampBornYear("1600", bounds[0], bounds[1]); value != 0 || ok {
-			t.Errorf("clampBornYear(\"1600\", %d, %d) = (%d, %t), want (0, false)", bounds[0], bounds[1], value, ok)
-		}
 	}
 }
 

@@ -204,7 +204,7 @@ fi
 
 bun run build
 templ generate
-bunx playwright install chromium
+bunx playwright install chromium firefox
 go build -o "$server_bin" ./cmd/wga
 
 "$server_bin" serve --dir "$data_dir" --http "0.0.0.0:${port}" >"$server_log" 2>&1 &

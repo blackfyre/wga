@@ -4,6 +4,7 @@ import {
 	expectDebouncedSearch,
 	expectHistoryMatchesEachSearchState,
 	expectLateEditSurvivesSwap,
+	expectLateReplyKeepsRestoredState,
 	expectNavigationAndHistoryUseStateValues,
 	expectTypingSupersedesControl,
 	expectTypingSurvivesInFlightSwap,
@@ -81,6 +82,34 @@ test("artist index filters by explicit birth range", async ({ page }) => {
 		"SYNTHETIC ARTIST 04",
 	);
 	await expect(page.getByText(/6 ARTISTS/)).toBeVisible();
+});
+
+test("a name search does not turn the untouched birth range into a filter", async ({
+	page,
+}) => {
+	await page.goto("/artists");
+	await page
+		.getByRole("searchbox", { name: "NAME CONTAINS" })
+		.fill("Artist 04");
+
+	await expect(page).toHaveURL(/\/artists\?q=Artist\+04$/);
+	await expect(page.locator("#artists")).not.toContainText("· BORN");
+});
+
+test.describe("without JavaScript", () => {
+	test.use({ javaScriptEnabled: false });
+
+	test("the filter form does not apply the untouched birth range", async ({
+		page,
+	}) => {
+		await page.goto("/artists");
+		await page.getByRole("searchbox", { name: "NAME CONTAINS" }).fill("Artist");
+		await page.getByRole("button", { name: "APPLY FILTERS" }).click();
+
+		await expect(page).toHaveURL(/q=Artist/);
+		await expect(page.getByText(/10 ARTISTS/)).toBeVisible();
+		await expect(page.locator("#artists")).not.toContainText("· BORN");
+	});
 });
 
 test("artist index toggles grid and list views and cycles sort", async ({
@@ -293,6 +322,17 @@ test("artist index history restores each earlier query", async ({ page }) => {
 		artistIndexTextSearch(page),
 		"zz",
 		"zq",
+	);
+});
+
+test("a late artist search reply leaves the page reached with Back alone", async ({
+	page,
+}) => {
+	await page.goto("/artists");
+	await expectLateReplyKeepsRestoredState(
+		artistIndexTextSearch(page),
+		"zz",
+		"zzzq",
 	);
 });
 
