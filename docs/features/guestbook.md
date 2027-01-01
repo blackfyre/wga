@@ -47,21 +47,21 @@
 
 ### `guestbookEntries`
 
-| Field | Type | Notes |
-|-------|------|-------|
-| `id` | text | UUID |
-| `year` | number | Derived from `createdAt` |
-| `name` | text | Required |
-| `email` | email? | Optional; stored hashed for privacy |
-| `city` | text? | Optional |
-| `state` | text? | Optional |
-| `country` | text? | Optional; ISO-3166 suggested |
-| `comment` | text | Markdown or sanitized HTML |
-| `source` | text | `web`, `admin`, `import` |
-| `status` | text | `pending`, `approved`, `rejected`, `archived` |
-| `moderatedBy` | relation? | Admin user reference |
-| `submittedIp` | text? | Stored hashed/salted |
-| `createdAt` / `updatedAt` | timestamp | Auto-managed |
+| Field                     | Type      | Notes                                         |
+| ------------------------- | --------- | --------------------------------------------- |
+| `id`                      | text      | UUID                                          |
+| `year`                    | number    | Derived from `createdAt`                      |
+| `name`                    | text      | Required                                      |
+| `email`                   | email?    | Optional; stored hashed for privacy           |
+| `city`                    | text?     | Optional                                      |
+| `state`                   | text?     | Optional                                      |
+| `country`                 | text?     | Optional; ISO-3166 suggested                  |
+| `comment`                 | text      | Markdown or sanitized HTML                    |
+| `source`                  | text      | `web`, `admin`, `import`                      |
+| `status`                  | text      | `pending`, `approved`, `rejected`, `archived` |
+| `moderatedBy`             | relation? | Admin user reference                          |
+| `submittedIp`             | text?     | Stored hashed/salted                          |
+| `createdAt` / `updatedAt` | timestamp | Auto-managed                                  |
 
 **Indexes:** `index(year, createdAt desc)`, `index(status)`, `index(source)`.
 
@@ -69,7 +69,7 @@
 
 ## 4) Interaction & UX Flow
 
-1. Visitor lands on `/guestbook` (current year view).
+1. Visitor lands on `/guestbook` (the newest year with approved entries).
 2. Archive switcher updates content via HTMX (`hx-get="/guestbook/2023"`).
 3. “Add to Guestbook” triggers modal or navigates to `/guestbook/new`.
 4. Form submission POSTs to backend; response indicates moderation outcome.
@@ -101,7 +101,7 @@
 
 ## 7) Acceptance Criteria
 
-- [ ] `/guestbook` renders current year entries with intro, archive switcher, and consistent styling.
+- [ ] `/guestbook` renders the newest year that has approved entries with intro, archive switcher, and consistent styling.
 - [ ] Archive controls allow navigation to any prior year without full page reload.
 - [ ] Entry cards display comment, author, optional contact/location, and submission date matching legacy content.
 - [ ] Submission form validates required fields and blocks obvious spam (CAPTCHA or honeypot).
@@ -122,4 +122,3 @@
 - Retention policy for IP/email hashes; any legal requirements for deletion upon request?
 - Need for email verification step before publishing (double opt-in)?
 - How prominently should cross-promotions (donations, postcards) appear in the redesigned layout?
-

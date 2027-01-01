@@ -331,17 +331,23 @@ func TestNormalizeDropsUnknownSchoolAndPeriod(t *testing.T) {
 	}
 }
 
-func TestNormalizeClampsBornYears(t *testing.T) {
+func TestNormalizeTreatsFullBornRangeAsUnset(t *testing.T) {
 	state := dualState{
 		left: dualPaneState{
 			index: dualIndexState{bornFrom: 900, bornTo: 2100},
+		},
+		right: dualPaneState{
+			index: dualIndexState{bornFrom: 1300, bornTo: 1600},
 		},
 	}
 
 	normalized := state.normalize(testReference())
 
-	if normalized.left.index.bornFrom != 1300 || normalized.left.index.bornTo != 1900 {
-		t.Fatalf("born years not clamped: %+v", normalized.left.index)
+	if normalized.left.index.bornFrom != 0 || normalized.left.index.bornTo != 0 {
+		t.Fatalf("full born range kept as a filter: %+v", normalized.left.index)
+	}
+	if normalized.right.index.bornFrom != 0 || normalized.right.index.bornTo != 1600 {
+		t.Fatalf("narrowed born range not kept: %+v", normalized.right.index)
 	}
 }
 

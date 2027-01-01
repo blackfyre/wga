@@ -11,6 +11,7 @@ import (
 	"github.com/blackfyre/wga/internal/assets/templ/pages"
 	"github.com/blackfyre/wga/internal/repositories"
 	"github.com/blackfyre/wga/internal/requestprotection"
+	"github.com/blackfyre/wga/internal/utils"
 	"github.com/blackfyre/wga/internal/utils/jsonld"
 	urlutils "github.com/blackfyre/wga/internal/utils/url"
 	"github.com/pocketbase/pocketbase"
@@ -74,41 +75,16 @@ func parseIndexQuery(values neturl.Values, bornMin int, bornMax int) indexQuery 
 		query.sort = sort
 	}
 
-	query.bornFrom, _ = clampBornYear(values.Get("born_from"), bornMin, bornMax)
-	query.bornTo, _ = clampBornYear(values.Get("born_to"), bornMin, bornMax)
-	if query.bornFrom > 0 && query.bornTo > 0 && query.bornFrom > query.bornTo {
-		query.bornFrom, query.bornTo = query.bornTo, query.bornFrom
-	}
+	query.bornFrom, query.bornTo = utils.NormalizeYearRange(
+		utils.ParseYearBound(values.Get("born_from"), bornMin),
+		utils.ParseYearBound(values.Get("born_to"), bornMax),
+		bornMin,
+		bornMax,
+	)
 
 	query.page = parsePage(values.Get("page"))
 
 	return query
-}
-
-// clampBornYear parses a birth-year bound and clamps it into the published
-// known-year range. It returns false for empty, non-numeric, or unclampable
-// input, which the caller treats as "unset" so an invalid value never hides
-// results. When the published set has no known birth years (min/max are zero)
-// there is no range to interpret the bound against, so the bound is discarded.
-func clampBornYear(raw string, min int, max int) (int, bool) {
-	if raw == "" {
-		return 0, false
-	}
-	value, err := strconv.Atoi(strings.TrimSpace(raw))
-	if err != nil {
-		return 0, false
-	}
-	if min <= 0 || max <= 0 {
-		return 0, false
-	}
-	if value < min {
-		value = min
-	}
-	if value > max {
-		value = max
-	}
-
-	return value, true
 }
 
 // parsePage returns a positive page number, defaulting to 1 for invalid input.

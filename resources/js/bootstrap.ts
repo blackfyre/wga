@@ -1,6 +1,8 @@
 import Viewer from "viewerjs";
-import "htmx.org";
+// Keep these three imports together and in this order; see htmx-start-begin.ts.
+import "./htmx-start-begin";
 import htmx from "htmx.org";
+import "./htmx-start-end";
 import warningSign from "../assets/warning-sign.svg";
 import {
 	clearPalette,

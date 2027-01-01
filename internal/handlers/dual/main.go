@@ -482,8 +482,9 @@ func parseDualBornYear(raw string) int {
 	return value
 }
 
-// normalize clamps born years to the published range and drops unknown
-// school/period slugs so the canonical URL never carries unresolvable state.
+// normalize clamps born years to the published range, drops born years that do
+// not narrow it, and drops unknown school/period slugs so the canonical URL
+// never carries unresolvable state.
 func (s dualState) normalize(ref dualReference) dualState {
 	next := s
 	next.left.index = normalizeDualIndex(next.left.index, ref)
@@ -494,18 +495,12 @@ func (s dualState) normalize(ref dualReference) dualState {
 func normalizeDualIndex(idx dualIndexState, ref dualReference) dualIndexState {
 	next := idx
 
-	if next.bornFrom > 0 || next.bornTo > 0 {
-		if ref.bornMin <= 0 || ref.bornMax <= 0 {
-			next.bornFrom = 0
-			next.bornTo = 0
-		} else {
-			next.bornFrom = clampDualBornYear(next.bornFrom, ref.bornMin, ref.bornMax)
-			next.bornTo = clampDualBornYear(next.bornTo, ref.bornMin, ref.bornMax)
-			if next.bornFrom > 0 && next.bornTo > 0 && next.bornFrom > next.bornTo {
-				next.bornFrom, next.bornTo = next.bornTo, next.bornFrom
-			}
-		}
-	}
+	next.bornFrom, next.bornTo = utils.NormalizeYearRange(
+		effectiveDualBorn(next.bornFrom, ref.bornMin),
+		effectiveDualBorn(next.bornTo, ref.bornMax),
+		ref.bornMin,
+		ref.bornMax,
+	)
 
 	if next.school != "" {
 		if _, ok := ref.schoolSlugs[next.school]; !ok {
@@ -519,17 +514,6 @@ func normalizeDualIndex(idx dualIndexState, ref dualReference) dualIndexState {
 	}
 
 	return next
-}
-
-func clampDualBornYear(value int, min int, max int) int {
-	if value < min {
-		return min
-	}
-	if value > max {
-		return max
-	}
-
-	return value
 }
 
 func (s dualState) queryParams() []dualParam {
