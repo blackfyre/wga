@@ -248,7 +248,8 @@ export async function holdResponse(
 		release = resolve;
 	});
 	const isHeld = (request: Request) =>
-		request.headers()["hx-request"] === "true" &&
+		(request.headers()["hx-request"] === "true" ||
+			request.headers()["hx-history-restore-request"] === "true") &&
 		matches(new URL(request.url()));
 	const request = page.waitForRequest(isHeld);
 	await page.route("**/*", async (route) => {
