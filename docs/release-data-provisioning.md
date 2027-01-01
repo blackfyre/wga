@@ -208,3 +208,12 @@ or unapproved, any hash differs, the storage tree cannot be completely
 verified, or the configured external seed path is absent. WGA's empty-path
 synthetic seed remains available for focused development and tests; it is not
 a production release substitute.
+
+## 6. Check old addresses after startup
+
+The import copies the producer's `url_mappings` table, so addresses of the
+original site redirect to the matching record. Take one `/html/` artwork
+pathname and one `/bio/` pathname from the table and request each one from the
+started application, the artwork also as `/frames-e.html?<pathname>`. Each
+request must return `301` with a `Location` under `/artists/`. A dataset
+without the table is valid; its old addresses return `404`.

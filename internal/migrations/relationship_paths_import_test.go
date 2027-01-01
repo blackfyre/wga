@@ -74,6 +74,7 @@ func TestRelationshipPathsImportContract(t *testing.T) {
 	}{
 		{"baseline schema", func() error { return createCurrentSchema(app) }},
 		{"artist selections", func() error { return addArtistSelections(app) }},
+		{"URL mappings", func() error { return addURLMappings(app) }},
 		{"artist identity", func() error { return addArtistIdentityFields(app) }},
 		{"collection data", func() error { return addCollectionData(app) }},
 		{"artwork source fields", func() error { return addArtworkSourceFields(app) }},

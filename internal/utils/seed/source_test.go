@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -576,5 +577,29 @@ func TestSafeRelativePath(t *testing.T) {
 				t.Fatalf("safeRelativePath(%q) = %q, want %q", test.value, got, test.want)
 			}
 		})
+	}
+}
+
+func TestLoadURLMappingsWithAndWithoutTable(t *testing.T) {
+	db := openCollectionDataTestDB(t)
+
+	mappings, err := loadURLMappings(db)
+	if err != nil || len(mappings) != 0 {
+		t.Fatalf("mappings without the table = %v, %v, want none", mappings, err)
+	}
+
+	if _, err := db.Exec(`
+		CREATE TABLE url_mappings (legacy_path TEXT PRIMARY KEY NOT NULL, destination_url TEXT NOT NULL);
+		INSERT INTO url_mappings VALUES ('/html/b/two.html', '/artists/two'), ('/bio/a/one.html', '/artists/one');
+	`); err != nil {
+		t.Fatalf("create URL mappings: %v", err)
+	}
+	mappings, err = loadURLMappings(db)
+	if err != nil {
+		t.Fatalf("load URL mappings: %v", err)
+	}
+	want := []sourceURLMapping{{"/bio/a/one.html", "/artists/one"}, {"/html/b/two.html", "/artists/two"}}
+	if !slices.Equal(mappings, want) {
+		t.Fatalf("mappings = %v, want %v", mappings, want)
 	}
 }

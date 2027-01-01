@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"github.com/blackfyre/wga/internal/artworks"
+	"slices"
 	"strconv"
 
 	"github.com/blackfyre/wga/internal/constants"
@@ -45,6 +46,26 @@ func (r *ArtistRecordRepository) FindPublishedArtist(id string) (*core.Record, e
 		q.AndWhere(dbx.NewExp(publishedArtistIdentity))
 		return nil
 	})
+}
+
+// FindPublishedAuthor returns the published artist under whom an artwork's
+// record is addressed: the requested artist when the artwork is attributed to
+// them, otherwise the first published author in attribution order. It returns
+// sql.ErrNoRows when the artwork has no published author.
+func (r *ArtistRecordRepository) FindPublishedAuthor(artwork *core.Record, requestedID string) (*core.Record, error) {
+	authorIDs := artworks.AuthorIDs(artwork)
+	if slices.Contains(authorIDs, requestedID) {
+		authorIDs = append([]string{requestedID}, authorIDs...)
+	}
+	for _, authorID := range authorIDs {
+		artist, err := r.FindPublishedArtist(authorID)
+		if errors.Is(err, sql.ErrNoRows) {
+			continue
+		}
+		return artist, err
+	}
+
+	return nil, sql.ErrNoRows
 }
 
 // ListPublishedArtists returns every published artist with the authoritative

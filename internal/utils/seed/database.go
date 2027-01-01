@@ -46,6 +46,7 @@ var syntheticTargetCollections = []targetCollection{
 	{name: constants.CollectionSelections, fields: []string{
 		"artist", "title", "context", "display_title", "commentary", "artworks", "source_path", "source_hash", "content_hash", "published",
 	}},
+	{name: constants.CollectionURLMappings, fields: []string{"legacy_path", "destination_url"}},
 	{name: "glossary", fields: []string{"expression", "definition"}},
 	{name: constants.CollectionGuestbook, fields: []string{"name", "email", "location", "message"}},
 	{name: "music_composer", fields: []string{"name", "century", "language"}},
@@ -104,6 +105,9 @@ func Import(app core.App, sqlitePath string) error {
 		return err
 	}
 	if err := importSyntheticSelections(app, data.selections); err != nil {
+		return err
+	}
+	if err := importURLMappings(app, data.urlMappings); err != nil {
 		return err
 	}
 	if err := importSyntheticGlossary(app, data.glossaryEntries); err != nil {
@@ -549,6 +553,25 @@ func importSyntheticSelections(app core.App, items []sourceSelection) error {
 
 		if err := app.Save(record); err != nil {
 			return fmt.Errorf("save selection %q: %w", item.ID, err)
+		}
+	}
+
+	return nil
+}
+
+// importURLMappings records the producer's old-address mappings verbatim. The
+// redirect workflow, not the import, decides whether a destination is usable.
+func importURLMappings(app core.App, items []sourceURLMapping) error {
+	for _, item := range items {
+		record, err := newRecord(app, constants.CollectionURLMappings, syntheticID("url-mapping:"+item.LegacyPath))
+		if err != nil {
+			return err
+		}
+
+		record.Set("legacy_path", item.LegacyPath)
+		record.Set("destination_url", item.DestinationURL)
+		if err := app.Save(record); err != nil {
+			return fmt.Errorf("save URL mapping %q: %w", item.LegacyPath, err)
 		}
 	}
 
